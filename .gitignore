@@ -1,6 +1,8 @@
 # private / local only
 /results/adni/
 /figures/adni/
+/results/caueeg/*
+!/results/caueeg/*_aggregate.json
 /data/
 .env
 docs/superpowers/

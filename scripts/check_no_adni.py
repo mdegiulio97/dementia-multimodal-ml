@@ -3,7 +3,8 @@
 Usage: python scripts/check_no_adni.py FILE [FILE ...]
 Exit code 1 if any file is under results/adni, figures/adni or models/adni,
 is a data file with 'ADNIMERGE' in its name, or is a CSV/TSV/Parquet table with an RID or
-PTID column. Only headers/schemas are read, never the data.
+PTID column. CAUEEG: refuse anything under results/caueeg/ that is not *_aggregate.json, and any
+table with a 'serial' column (per-recording CAUEEG data). Only headers/schemas are read, never the data.
 """
 
 from __future__ import annotations
@@ -26,6 +27,8 @@ DATA_SUFFIXES = {
     ".gz",
 }
 ID_COLUMNS = {"RID", "PTID"}
+CAUEEG_ID_COLUMNS = {"serial"}
+CAUEEG_DIR = "results/caueeg/"
 
 
 def _header(path: Path) -> set[str]:
@@ -53,9 +56,15 @@ def offending_reason(name: str) -> str | None:
         return "private ADNI output directory"
     if "ADNIMERGE" in Path(posix).name.upper() and Path(posix).suffix.lower() in DATA_SUFFIXES:
         return "ADNIMERGE file"
+    if CAUEEG_DIR in posix and not posix.endswith("_aggregate.json"):
+        return "per-recording CAUEEG output (only *_aggregate.json allowed)"
     path = Path(name)
-    if path.is_file() and _header(path) & ID_COLUMNS:
-        return "table with RID/PTID column"
+    if path.is_file():
+        header = _header(path)
+        if header & ID_COLUMNS:
+            return "table with RID/PTID column"
+        if header & CAUEEG_ID_COLUMNS:
+            return "table with a CAUEEG serial column"
     return None
 
 

@@ -8,9 +8,9 @@ from typing import Literal
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_DATA_ROOT = Path.home() / "data" / "dementia-ml"
-KINDS = ("open", "synthetic", "adni")
+KINDS = ("open", "synthetic", "adni", "caueeg")
 
-Kind = Literal["open", "synthetic", "adni"]
+Kind = Literal["open", "synthetic", "adni", "caueeg"]
 
 
 def data_root() -> Path:
