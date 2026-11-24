@@ -61,7 +61,12 @@ def build_caueeg(
                 if whole
                 else (int(PHOTIC_S[0] * sfreq), int(PHOTIC_S[1] * sfreq))
             )
-            events = [[0, "Start Recording"], [on, "Photic On - 5.0 Hz"], [off, "Photic Off"]]
+            events = [
+                [0, "Start Recording"],
+                [1, "Eyes Closed"],
+                [on, "Photic On - 5.0 Hz"],
+                [off, "Photic Off"],
+            ]
             if pause_s:
                 p0, shift = int(10 * sfreq), int(pause_s * sfreq)
                 events = [[t + shift if t > p0 else t, d] for t, d in events]

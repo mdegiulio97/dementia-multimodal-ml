@@ -84,3 +84,54 @@ def data_version(root: Path) -> str:
 
     digest = hashlib.sha256((Path(root) / "annotation.json").read_bytes()).hexdigest()
     return f"annotation.json sha256:{digest[:12]}"
+
+
+def kept_segments(ev: pd.DataFrame, duration_s: float) -> list[tuple[float, float]]:
+    """Eyes-closed time outside photic stimulation and hyperventilation (analysis plan 3).
+
+    'Eyes Closed' opens and 'Eyes Open' or 'Paused' closes the eyes-closed state;
+    'Photic On' ... 'Photic Off' and 'HV ... On' ... 'HV - Off' are excluded.
+    """
+    closed = photic = hv = False
+    segments: list[tuple[float, float]] = []
+    t_prev = 0.0
+    times = [*ev.onset_s, duration_s]
+    descs = [*ev.description, "__end__"]
+    for t, d in zip(times, descs, strict=True):
+        t = min(max(float(t), 0.0), duration_s)
+        if closed and not photic and not hv and t > t_prev:
+            if segments and segments[-1][1] == t_prev:
+                segments[-1] = (segments[-1][0], t)
+            else:
+                segments.append((t_prev, t))
+        t_prev = t
+        if d == "Eyes Closed":
+            closed = True
+        elif d in ("Eyes Open", "Paused"):
+            closed = False
+        elif d.startswith("Photic On"):
+            photic = True
+        elif d == "Photic Off":
+            photic = False
+        elif d.startswith("HV") and d.rstrip().endswith("On"):
+            hv = True
+        elif d == "HV - Off":
+            hv = False
+    return segments
+
+
+def load_recording(root: Path, serial: str):
+    """EDF with everything outside ``kept_segments`` annotated ``BAD_excluded``."""
+    import mne
+
+    raw = mne.io.read_raw_edf(edf_path(root, serial), preload=False, verbose=False)
+    duration = raw.n_times / raw.info["sfreq"]
+    keep = kept_segments(events(root, serial), duration)
+    onsets, durations, t = [], [], 0.0
+    for start, end in [*keep, (duration, duration)]:
+        if start > t:
+            onsets.append(t)
+            durations.append(start - t)
+        t = end
+    raw.set_annotations(mne.Annotations(onsets, durations, ["BAD_excluded"] * len(onsets)))
+    return raw
