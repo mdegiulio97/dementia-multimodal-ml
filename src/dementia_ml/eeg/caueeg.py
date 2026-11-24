@@ -6,8 +6,6 @@ There are no person identifiers; the official "no-overlap" splits are the only
 information on which recordings share a person.
 """
 
-from __future__ import annotations
-
 import json
 import os
 from pathlib import Path
