@@ -15,6 +15,7 @@ nav:
   - Results: RESULTS.md
   - Figures: FIGURES.md
   - Data sources: DATA_SOURCES.md
+  - EEG leakage analysis plan: analysis_plan_eeg_leakage.md
   - ADNI download list: ADNI_DOWNLOAD_LIST.md
   - Model cards:
       - Conversion: model_cards/conversion.md
