@@ -25,3 +25,15 @@ def test_events_have_onsets_in_seconds(tmp_path, make_caueeg):
 def test_root_env_override(tmp_path, monkeypatch):
     monkeypatch.setenv("CAUEEG_ROOT", str(tmp_path))
     assert caueeg.root() == tmp_path
+
+
+def test_events_on_edf_clock_after_pause(tmp_path, make_caueeg):
+    root = make_caueeg(tmp_path, pause_s=30.0)
+    ev = caueeg.events(root, caueeg.annotations(root).serial[0])
+    assert ev.loc[ev.description.str.startswith("Photic On"), "onset_s"].iloc[0] == 20.0
+    assert ev.onset_s.max() <= 60.0
+
+
+def test_data_version_is_annotation_hash(tmp_path, make_caueeg):
+    v = caueeg.data_version(make_caueeg(tmp_path))
+    assert v.startswith("annotation.json sha256:") and len(v.split(":")[1]) == 12

@@ -24,6 +24,7 @@ def build_caueeg(
     sfreq: float = 200.0,
     minutes: float = 1.0,
     all_photic_serials: int = 0,
+    pause_s: float = 0.0,
     seed: int = 0,
 ) -> Path:
     """Write annotation.json, split files, event files and EDFs in the CAUEEG layout.
@@ -31,6 +32,8 @@ def build_caueeg(
     Splits per class: train = n_per_class - 2, validation = 1, test = 1. The no-overlap
     split drops the first 2 test serials (and the first validation serial).
     ``all_photic_serials`` recordings carry photic stimulation from start to end.
+    ``pause_s`` > 0 mimics a paused recording: the EDF is continuous but event sample
+    indices after 10 s are shifted by the pause, as in the real files.
     """
     rng = np.random.default_rng(seed)
     root = Path(tmp) / "caueeg-dataset"
@@ -59,6 +62,10 @@ def build_caueeg(
                 else (int(PHOTIC_S[0] * sfreq), int(PHOTIC_S[1] * sfreq))
             )
             events = [[0, "Start Recording"], [on, "Photic On - 5.0 Hz"], [off, "Photic Off"]]
+            if pause_s:
+                p0, shift = int(10 * sfreq), int(pause_s * sfreq)
+                events = [[t + shift if t > p0 else t, d] for t, d in events]
+                events += [[p0, "Paused"], [p0 + shift, "Recording Resumed"]]
             (root / "event" / f"{serial}.json").write_text(json.dumps(sorted(events)))
             data = rng.normal(0, 20e-6, (len(CAUEEG_CHANNELS), n_samples))
             types = ["eeg"] * 19 + ["ecg", "misc"]

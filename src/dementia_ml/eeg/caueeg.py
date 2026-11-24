@@ -54,11 +54,33 @@ def overlap_serials(root: Path, part: Literal["validation", "test"]) -> set[str]
 
 
 def events(root: Path, serial: str) -> pd.DataFrame:
+    """Events on the EDF clock.
+
+    Event sample indices count the time a recording was paused, but the EDF does not
+    contain the paused intervals (checked on the real files: the excess of the last
+    onset over the EDF length equals the summed "Paused" -> "Recording Resumed" gaps).
+    Onsets after a pause are shifted back by the cumulative pause length.
+    """
     ev = _json(Path(root) / "event" / f"{serial}.json")
-    return pd.DataFrame(
-        {"onset_s": [e[0] / SFREQ for e in ev], "description": [str(e[1]) for e in ev]}
-    )
+    onsets, descs, paused_total, paused_at = [], [], 0.0, None
+    for sample, desc in ev:
+        t, desc = sample / SFREQ, str(desc)
+        if desc == "Recording Resumed" and paused_at is not None:
+            paused_total += t - paused_at
+            paused_at = None
+        onsets.append(t - paused_total)
+        descs.append(desc)
+        if desc == "Paused":
+            paused_at = t
+    return pd.DataFrame({"onset_s": onsets, "description": descs})
 
 
 def edf_path(root: Path, serial: str) -> Path:
     return Path(root) / "signal" / "edf" / f"{serial}.edf"
+
+
+def data_version(root: Path) -> str:
+    import hashlib
+
+    digest = hashlib.sha256((Path(root) / "annotation.json").read_bytes()).hexdigest()
+    return f"annotation.json sha256:{digest[:12]}"
