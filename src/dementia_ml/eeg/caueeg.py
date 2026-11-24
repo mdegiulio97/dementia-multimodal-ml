@@ -1,0 +1,66 @@
+"""Read the CAUEEG dataset (Kim, Youn & Paik 2023, NeuroImage, doi:10.1016/j.neuroimage.2023.120054).
+
+CAUEEG is distributed under a data-use agreement: it lives outside the repository
+(env ``CAUEEG_ROOT``) and only aggregates of it may be written to tracked files.
+There are no person identifiers; the official "no-overlap" splits are the only
+information on which recordings share a person.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+from pathlib import Path
+from typing import Literal
+
+import pandas as pd
+
+DEFAULT_ROOT = Path.home() / "data" / "eeg-leakage" / "caueeg" / "caueeg-dataset" / "caueeg-dataset"
+SFREQ = 200.0  # Hz; event onsets are sample indices at this rate
+PARTS = ("train", "validation", "test")
+
+
+def root() -> Path:
+    return Path(os.environ.get("CAUEEG_ROOT", DEFAULT_ROOT))
+
+
+def _json(path: Path):
+    return json.loads(Path(path).read_text(encoding="utf-8"))
+
+
+def annotations(root: Path) -> pd.DataFrame:
+    data = _json(Path(root) / "annotation.json")["data"]
+    return pd.DataFrame(
+        {
+            "serial": [r["serial"] for r in data],
+            "age": [float(r["age"]) for r in data],
+            "symptoms": [list(r["symptom"]) for r in data],
+        }
+    )
+
+
+def split(
+    root: Path, task: Literal["dementia", "abnormal"] = "dementia", no_overlap: bool = False
+) -> dict[str, pd.DataFrame]:
+    name = f"{task}-no-overlap.json" if no_overlap else f"{task}.json"
+    s = _json(Path(root) / name)
+    cols = ["serial", "age", "class_name", "class_label"]
+    return {p: pd.DataFrame(s[f"{p}_split"])[cols] for p in PARTS}
+
+
+def overlap_serials(root: Path, part: Literal["validation", "test"]) -> set[str]:
+    """Recordings of the standard split whose person also appears in training."""
+    std = split(root, "dementia", False)[part]
+    no = split(root, "dementia", True)[part]
+    return set(std.serial) - set(no.serial)
+
+
+def events(root: Path, serial: str) -> pd.DataFrame:
+    ev = _json(Path(root) / "event" / f"{serial}.json")
+    return pd.DataFrame(
+        {"onset_s": [e[0] / SFREQ for e in ev], "description": [str(e[1]) for e in ev]}
+    )
+
+
+def edf_path(root: Path, serial: str) -> Path:
+    return Path(root) / "signal" / "edf" / f"{serial}.edf"
