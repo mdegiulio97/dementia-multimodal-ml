@@ -1,0 +1,285 @@
+"""Leaky versus leakage-safe evaluation on identical features and models.
+
+Every function takes epoch tables from ``cohorts.feature_table`` (columns recording,
+person, label, age + features) and returns a JSON-serialisable dict of aggregates:
+no recording identifiers and no per-recording predictions leave this module.
+"""
+
+import itertools
+
+import numpy as np
+import pandas as pd
+from sklearn.base import clone
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import roc_auc_score
+from sklearn.model_selection import GridSearchCV, StratifiedGroupKFold, StratifiedKFold
+
+from dementia_ml.eeg import nested
+from dementia_ml.eval import bootstrap, metrics
+
+META = ("recording", "person", "label", "age")
+TASKS: dict[str, tuple[list[str], str | None]] = {
+    "3class": (["Normal", "MCI", "Dementia"], None),
+    "MCI_vs_Normal": (["Normal", "MCI"], "MCI"),
+    "Dementia_vs_Normal": (["Normal", "Dementia"], "Dementia"),
+}
+
+
+# --- helpers -------------------------------------------------------------------------
+
+
+def _subset(df: pd.DataFrame, task: str) -> tuple[pd.DataFrame, np.ndarray]:
+    classes, positive = TASKS[task]
+    d = df[df.label.isin(classes)].reset_index(drop=True)
+    y = (d.label == positive).astype(int).to_numpy() if positive else d.label.map(
+        {c: i for i, c in enumerate(classes)}).to_numpy()  # fmt: skip
+    return d, y
+
+
+def _X(d: pd.DataFrame) -> np.ndarray:
+    return d.drop(columns=[c for c in META if c in d.columns]).to_numpy(dtype=float)
+
+
+def _estimator(model: str, seed: int, search: bool):
+    return nested.make_search(model, seed) if search else nested.fixed_model(model, seed)
+
+
+def _fit(est, X, y, groups):
+    est = clone(est)
+    if isinstance(est, GridSearchCV):
+        return est.fit(X, y, groups=groups)
+    return est.fit(X, y)
+
+
+def _proba(est, X, binary: bool) -> np.ndarray:
+    p = est.predict_proba(X)
+    return p[:, 1] if binary else p
+
+
+def _auc(y, p) -> float:
+    if p.ndim == 1:
+        return metrics.auc(y, p)
+    return float(roc_auc_score(y, p, multi_class="ovr", labels=range(p.shape[1])))
+
+
+def _bacc(y, p) -> float:
+    pred = (p >= 0.5).astype(int) if p.ndim == 1 else p.argmax(axis=1)
+    return metrics.balanced_accuracy(y, pred)
+
+
+def _by_recording(d: pd.DataFrame, y: np.ndarray, prob: np.ndarray):
+    """Mean epoch probability per recording; returns (recordings, y_rec, p_rec)."""
+    frame = pd.DataFrame(prob.reshape(len(d), -1), index=d.recording)
+    p_rec = frame.groupby(level=0, sort=True).mean()
+    y_rec = pd.Series(y, index=d.recording).groupby(level=0, sort=True).first()
+    p = p_rec.to_numpy()
+    return p_rec.index.to_numpy(), y_rec.to_numpy(), p[:, 0] if p.shape[1] == 1 else p
+
+
+def _ci(fn, n, n_boot, seed) -> dict:
+    est, lo, hi = bootstrap.ci(fn, n=n, n_boot=n_boot, seed=seed)
+    return {"estimate": est, "ci_low": lo, "ci_high": hi}
+
+
+def _counts(d: pd.DataFrame) -> dict:
+    return d.groupby("label").recording.nunique().astype(int).to_dict()
+
+
+def _header(task, model, d, search=None) -> dict:
+    out = {"task": task, "model": model, "classes": TASKS[task][0],
+           "n_recordings": int(d.recording.nunique()), "n_epochs": int(len(d)),
+           "class_counts": _counts(d)}  # fmt: skip
+    if search is not None:
+        out["search"] = search
+    return out
+
+
+def _cv_safe(d, y, model, seed, search, n_splits=5) -> np.ndarray:
+    """Epoch probabilities from folds grouped by person, everything fitted inside folds."""
+    binary = _is_binary(y)
+    X, groups = _X(d), d.person.to_numpy()
+    prob = np.zeros((len(d),) if binary else (len(d), len(np.unique(y))))
+    cv = StratifiedGroupKFold(n_splits=n_splits, shuffle=True, random_state=seed)
+    for tr, te in cv.split(X, y, groups):
+        est = _fit(_estimator(model, seed, search), X[tr], y[tr], groups[tr])
+        prob[te] = _proba(est, X[te], binary)
+    return prob
+
+
+def _is_binary(y) -> bool:
+    return len(np.unique(y)) == 2
+
+
+# --- leakage arms --------------------------------------------------------------------
+
+
+def epoch_vs_recording(
+    df: pd.DataFrame, task: str, model: str, seed: int = 0, search: bool = True,
+    n_boot: int = 1000, n_splits: int = 5,
+) -> dict:  # fmt: skip
+    """Leaky: folds over epochs, metric over epochs. Safe: folds by person, metric over recordings."""
+    d, y = _subset(df, task)
+    binary = _is_binary(y)
+    X = _X(d)
+    leaky = np.zeros((len(d),) if binary else (len(d), len(np.unique(y))))
+    epoch_groups = np.arange(len(d))
+    for tr, te in StratifiedKFold(n_splits, shuffle=True, random_state=seed).split(X, y):
+        est = _fit(_estimator(model, seed, search), X[tr], y[tr], epoch_groups[tr])
+        leaky[te] = _proba(est, X[te], binary)
+    safe = _cv_safe(d, y, model, seed, search, n_splits)
+    recs, y_rec, p_rec = _by_recording(d, y, safe)
+    rows = {r: np.flatnonzero(d.recording.to_numpy() == r) for r in recs}
+    rec_rows = [rows[r] for r in recs]
+
+    def pair(metric):
+        def fn(i):
+            ep = np.concatenate([rec_rows[k] for k in i])
+            return metric(y[ep], leaky[ep]), metric(y_rec[i], p_rec[i])
+
+        return bootstrap.paired_ci(fn, n=len(recs), n_boot=n_boot, seed=seed)
+
+    return {**_header(task, model, d, search), "auc": pair(_auc), "balanced_accuracy": pair(_bacc)}
+
+
+def selection_outside(
+    df: pd.DataFrame, task: str, model: str, seed: int = 0, n_boot: int = 1000, n_splits: int = 5
+) -> dict:
+    """Leaky: scaling, selection and search fitted on all rows, then grouped CV of the
+    classifier only. Safe: the whole nested pipeline inside each fold."""
+    d, y = _subset(df, task)
+    binary = _is_binary(y)
+    X, groups = _X(d), d.person.to_numpy()
+    search = _fit(nested.make_search(model, seed), X, y, groups)
+    best = search.best_estimator_
+    Xt = best[:-1].transform(X)
+    leaky = np.zeros((len(d),) if binary else (len(d), len(np.unique(y))))
+    cv = StratifiedGroupKFold(n_splits=n_splits, shuffle=True, random_state=seed)
+    for tr, te in cv.split(Xt, y, groups):
+        clf = clone(best[-1]).fit(Xt[tr], y[tr])
+        leaky[te] = _proba(clf, Xt[te], binary)
+    safe = _cv_safe(d, y, model, seed, True, n_splits)
+    recs, y_rec, p_leaky = _by_recording(d, y, leaky)
+    _, _, p_safe = _by_recording(d, y, safe)
+
+    def fn(i):
+        return _auc(y_rec[i], p_leaky[i]), _auc(y_rec[i], p_safe[i])
+
+    return {
+        **_header(task, model, d, True),
+        "best_params_all_rows": {k: str(v) for k, v in search.best_params_.items()},
+        "auc": bootstrap.paired_ci(fn, n=len(recs), n_boot=n_boot, seed=seed),
+    }
+
+
+def _calibration(y, p) -> dict:
+    out = {"brier": metrics.brier(y, p)}
+    if p.ndim == 1:
+        a, b = metrics.calibration_intercept_slope(y, p)
+        out.update(intercept=a, slope=b)
+    return out
+
+
+def official_split(
+    train_df: pd.DataFrame, test_df: pd.DataFrame, overlap: set[str], task: str, model: str,
+    seed: int = 0, search: bool = True, n_boot: int = 1000,
+) -> dict:  # fmt: skip
+    """Fit on train; metrics on all test recordings, without the overlapping ones, and on
+    the overlapping ones alone. Inflation = all - no-overlap (paired over test recordings)."""
+    dtr, ytr = _subset(train_df, task)
+    dte, yte = _subset(test_df, task)
+    binary = _is_binary(ytr)
+    est = _fit(_estimator(model, seed, search), _X(dtr), ytr, dtr.person.to_numpy())
+    recs, y_rec, p_rec = _by_recording(dte, yte, _proba(est, _X(dte), binary))
+    is_ov = np.isin(recs, list(overlap))
+    sets = {"all": np.ones(len(recs), bool), "no_overlap": ~is_ov, "overlap_only": is_ov}
+    out = {**_header(task, model, dtr, search),
+           "n_test": {k: int(m.sum()) for k, m in sets.items()}}  # fmt: skip
+    for name, m in sets.items():
+        yy, pp = y_rec[m], p_rec[m]
+        out[name] = {
+            "auc": _ci(lambda i, yy=yy, pp=pp: _auc(yy[i], pp[i]), int(m.sum()), n_boot, seed),
+            "balanced_accuracy": _bacc(yy, pp),
+            "calibration": _calibration(yy, pp),
+        }
+
+    def fn(i):
+        keep = i[~is_ov[i]]
+        return _auc(y_rec[i], p_rec[i]), _auc(y_rec[keep], p_rec[keep])
+
+    out["inflation"] = bootstrap.paired_ci(fn, n=len(recs), n_boot=n_boot, seed=seed)["inflation"]
+    return out
+
+
+def select_on_test(
+    train_df: pd.DataFrame, val_df: pd.DataFrame, test_df: pd.DataFrame, task: str,
+    seed: int = 0, n_boot: int = 1000,
+) -> dict:  # fmt: skip
+    """Among all models and grid points (fitted on train), the test AUC of the candidate
+    chosen by test AUC versus the one chosen by validation AUC."""
+    dtr, ytr = _subset(train_df, task)
+    dva, yva = _subset(val_df, task)
+    dte, yte = _subset(test_df, task)
+    binary = _is_binary(ytr)
+    Xtr, Xva, Xte = _X(dtr), _X(dva), _X(dte)
+    cands = []
+    for model in ("logreg", "lgbm"):
+        base = nested.make_search(model, seed)
+        grid = base.param_grid
+        for values in itertools.product(*grid.values()):
+            params = dict(zip(grid.keys(), values, strict=True))
+            est = clone(base.estimator).set_params(**params).fit(Xtr, ytr)
+            _, yv, pv = _by_recording(dva, yva, _proba(est, Xva, binary))
+            _, yt, pt = _by_recording(dte, yte, _proba(est, Xte, binary))
+            cands.append(
+                {
+                    "model": model,
+                    "params": params,
+                    "val": _auc(yv, pv),
+                    "test": _auc(yt, pt),
+                    "pt": pt,
+                }
+            )
+    by_test = max(cands, key=lambda c: c["test"])
+    by_val = max(cands, key=lambda c: c["val"])
+
+    def fn(i):
+        return _auc(yt[i], by_test["pt"][i]), _auc(yt[i], by_val["pt"][i])
+
+    pair = bootstrap.paired_ci(fn, n=len(yt), n_boot=n_boot, seed=seed)
+    describe = lambda c: {"model": c["model"], **{k: str(v) for k, v in c["params"].items()}}  # noqa: E731
+    return {
+        "task": task, "n_candidates": len(cands), "n_test": int(len(yt)),
+        "chosen_on_test": pair["leaky"], "chosen_on_validation": pair["safe"],
+        "optimism": pair["inflation"],
+        "candidate_on_test": describe(by_test), "candidate_on_validation": describe(by_val),
+    }  # fmt: skip
+
+
+def age_only(
+    train_df: pd.DataFrame, test_df: pd.DataFrame | None, task: str, seed: int = 0,
+    n_boot: int = 1000, n_splits: int = 5,
+) -> dict:  # fmt: skip
+    """Logistic regression on age, one row per recording. Without a test table: grouped CV."""
+
+    def per_rec(df):
+        d, y = _subset(df, task)
+        r = pd.DataFrame({"recording": d.recording, "person": d.person, "age": d.age, "y": y})
+        return r.groupby("recording", sort=True).first()
+
+    tr = per_rec(train_df)
+    binary = _is_binary(tr.y)
+    model = LogisticRegression(max_iter=1000)
+    if test_df is None:
+        p = np.zeros((len(tr),) if binary else (len(tr), tr.y.nunique()))
+        cv = StratifiedGroupKFold(n_splits=n_splits, shuffle=True, random_state=seed)
+        for a, b in cv.split(tr[["age"]], tr.y, tr.person):
+            p[b] = _proba(
+                clone(model).fit(tr[["age"]].iloc[a], tr.y.iloc[a]), tr[["age"]].iloc[b], binary
+            )
+        y = tr.y.to_numpy()
+    else:
+        te = per_rec(test_df)
+        fit = clone(model).fit(tr[["age"]], tr.y)
+        p, y = _proba(fit, te[["age"]], binary), te.y.to_numpy()
+    return {"task": task, "n_test": int(len(y)),
+            "auc": _ci(lambda i: _auc(y[i], p[i]), len(y), n_boot, seed)}  # fmt: skip
