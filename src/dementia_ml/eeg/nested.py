@@ -37,7 +37,7 @@ def _classifier(model: Model, seed: int):
     raise ValueError(model)
 
 
-def make_search(model: Model, seed: int = 0, n_jobs: int = 4) -> GridSearchCV:
+def make_search(model: Model, seed: int = 0, n_jobs: int = 8) -> GridSearchCV:
     pipe = make_pipeline(StandardScaler(), SelectKBest(f_classif), _classifier(model, seed))
     return GridSearchCV(
         pipe,

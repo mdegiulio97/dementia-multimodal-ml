@@ -1,0 +1,9 @@
+# CAUEEG leakage study, development run (training + validation splits only).
+# Analysis plan: docs/analysis_plan_eeg_leakage.md (tag eeg-leakage-plan-v1).
+tasks: [3class, MCI_vs_Normal, Dementia_vs_Normal]   # 3class first: primary comparison P1
+models: [logreg, lgbm]                               # logreg = main model
+n_boot: 1000
+seed: 0
+search: true
+fixed_sensitivity: true
+max_epochs: 60

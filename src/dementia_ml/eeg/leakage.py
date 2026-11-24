@@ -196,6 +196,9 @@ def official_split(
            "n_test": {k: int(m.sum()) for k, m in sets.items()}}  # fmt: skip
     for name, m in sets.items():
         yy, pp = y_rec[m], p_rec[m]
+        if len(np.unique(yy)) < 2:  # metrics undefined on a single-class subset
+            out[name] = {"auc": None, "balanced_accuracy": None, "calibration": None}
+            continue
         out[name] = {
             "auc": _ci(lambda i, yy=yy, pp=pp: _auc(yy[i], pp[i]), int(m.sum()), n_boot, seed),
             "balanced_accuracy": _bacc(yy, pp),
@@ -206,7 +209,12 @@ def official_split(
         keep = i[~is_ov[i]]
         return _auc(y_rec[i], p_rec[i]), _auc(y_rec[keep], p_rec[keep])
 
-    out["inflation"] = bootstrap.paired_ci(fn, n=len(recs), n_boot=n_boot, seed=seed)["inflation"]
+    try:
+        out["inflation"] = bootstrap.paired_ci(fn, n=len(recs), n_boot=n_boot, seed=seed)[
+            "inflation"
+        ]
+    except ValueError:  # undefined when a subset has a single class
+        out["inflation"] = None
     return out
 
 

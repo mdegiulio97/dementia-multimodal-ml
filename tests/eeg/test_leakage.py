@@ -78,3 +78,26 @@ def test_three_class_task(person_table):
     df.loc[df.recording.str[-3:].astype(int) % 4 == 0, "label"] = "MCI"
     out = leakage.epoch_vs_recording(df, "3class", "logreg", search=False, n_boot=50)
     assert out["classes"] == ["Normal", "MCI", "Dementia"]
+
+
+def test_official_split_single_class_subset_gives_null_auc(split_tables):
+    train, test, _ = split_tables
+    out = leakage.official_split(
+        train, test, {"s001"}, task="Dementia_vs_Normal", model="logreg", search=False, n_boot=50
+    )
+    assert out["overlap_only"]["auc"] is None and out["n_test"]["overlap_only"] == 1
+
+
+def test_official_split_inflation_null_when_no_overlap_single_class(split_tables):
+    train, test, _ = split_tables
+    small = test[test.recording.isin(["s000", "s001", "s002"])]
+    out = leakage.official_split(
+        train,
+        small,
+        {"s000", "s001"},
+        task="Dementia_vs_Normal",
+        model="logreg",
+        search=False,
+        n_boot=50,
+    )
+    assert out["inflation"] is None
