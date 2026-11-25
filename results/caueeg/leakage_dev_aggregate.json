@@ -1,0 +1,1307 @@
+{
+  "data": {
+    "n_recordings": 1178,
+    "n_epochs": 68902,
+    "n_dropped": 9,
+    "train_recordings": 942,
+    "validation_recordings": 118
+  },
+  "epoch_vs_recording": {
+    "3class/logreg": {
+      "task": "3class",
+      "model": "logreg",
+      "classes": [
+        "Normal",
+        "MCI",
+        "Dementia"
+      ],
+      "n_recordings": 942,
+      "n_epochs": 54995,
+      "class_counts": {
+        "Dementia": 245,
+        "MCI": 332,
+        "Normal": 365
+      },
+      "search": true,
+      "auc": {
+        "leaky": {
+          "estimate": 0.7375100626722552,
+          "ci_low": 0.7199686855555673,
+          "ci_high": 0.7545571648476155
+        },
+        "safe": {
+          "estimate": 0.7433657366532153,
+          "ci_low": 0.7211311691567511,
+          "ci_high": 0.7657366851037914
+        },
+        "inflation": {
+          "estimate": -0.005855673980960097,
+          "ci_low": -0.014869040665332693,
+          "ci_high": 0.004047740134811596
+        },
+        "n_boot_valid": 1000
+      },
+      "balanced_accuracy": {
+        "leaky": {
+          "estimate": 0.5468737054441456,
+          "ci_low": 0.5289611644598383,
+          "ci_high": 0.5648749624810996
+        },
+        "safe": {
+          "estimate": 0.5484683492145827,
+          "ci_low": 0.5193313338748617,
+          "ci_high": 0.5781326245025065
+        },
+        "inflation": {
+          "estimate": -0.0015946437704370542,
+          "ci_low": -0.02004319704928358,
+          "ci_high": 0.01609204398134981
+        },
+        "n_boot_valid": 1000
+      }
+    },
+    "3class/lgbm": {
+      "task": "3class",
+      "model": "lgbm",
+      "classes": [
+        "Normal",
+        "MCI",
+        "Dementia"
+      ],
+      "n_recordings": 942,
+      "n_epochs": 54995,
+      "class_counts": {
+        "Dementia": 245,
+        "MCI": 332,
+        "Normal": 365
+      },
+      "search": true,
+      "auc": {
+        "leaky": {
+          "estimate": 0.8693538210774779,
+          "ci_low": 0.858574736684165,
+          "ci_high": 0.8811635866344896
+        },
+        "safe": {
+          "estimate": 0.7412844223082274,
+          "ci_low": 0.719351707631143,
+          "ci_high": 0.763935425482105
+        },
+        "inflation": {
+          "estimate": 0.1280693987692505,
+          "ci_low": 0.11110017138048515,
+          "ci_high": 0.14405192472991146
+        },
+        "n_boot_valid": 1000
+      },
+      "balanced_accuracy": {
+        "leaky": {
+          "estimate": 0.6967614573538444,
+          "ci_low": 0.6817060385982622,
+          "ci_high": 0.713656732761144
+        },
+        "safe": {
+          "estimate": 0.5388754907805671,
+          "ci_low": 0.5078202134722809,
+          "ci_high": 0.56790778366776
+        },
+        "inflation": {
+          "estimate": 0.15788596657327736,
+          "ci_low": 0.1347839106851646,
+          "ci_high": 0.18234254166818625
+        },
+        "n_boot_valid": 1000
+      }
+    },
+    "MCI_vs_Normal/logreg": {
+      "task": "MCI_vs_Normal",
+      "model": "logreg",
+      "classes": [
+        "Normal",
+        "MCI"
+      ],
+      "n_recordings": 697,
+      "n_epochs": 40607,
+      "class_counts": {
+        "MCI": 332,
+        "Normal": 365
+      },
+      "search": true,
+      "auc": {
+        "leaky": {
+          "estimate": 0.7337660119535157,
+          "ci_low": 0.7104599650277086,
+          "ci_high": 0.7598522316957684
+        },
+        "safe": {
+          "estimate": 0.7332893216702425,
+          "ci_low": 0.6990222869312802,
+          "ci_high": 0.7712685590411851
+        },
+        "inflation": {
+          "estimate": 0.000476690283273129,
+          "ci_low": -0.015361428673381014,
+          "ci_high": 0.015202683676553409
+        },
+        "n_boot_valid": 1000
+      },
+      "balanced_accuracy": {
+        "leaky": {
+          "estimate": 0.6720893150794265,
+          "ci_low": 0.6531850199460928,
+          "ci_high": 0.6924616405938843
+        },
+        "safe": {
+          "estimate": 0.6694421521703251,
+          "ci_low": 0.637353581163947,
+          "ci_high": 0.7029399454502375
+        },
+        "inflation": {
+          "estimate": 0.002647162909101386,
+          "ci_low": -0.017866186996114593,
+          "ci_high": 0.02151575959146162
+        },
+        "n_boot_valid": 1000
+      }
+    },
+    "MCI_vs_Normal/lgbm": {
+      "task": "MCI_vs_Normal",
+      "model": "lgbm",
+      "classes": [
+        "Normal",
+        "MCI"
+      ],
+      "n_recordings": 697,
+      "n_epochs": 40607,
+      "class_counts": {
+        "MCI": 332,
+        "Normal": 365
+      },
+      "search": true,
+      "auc": {
+        "leaky": {
+          "estimate": 0.8570915537477498,
+          "ci_low": 0.8411523017537458,
+          "ci_high": 0.8731969466924941
+        },
+        "safe": {
+          "estimate": 0.72861858392474,
+          "ci_low": 0.6927812328655353,
+          "ci_high": 0.7672134771825574
+        },
+        "inflation": {
+          "estimate": 0.12847296982300982,
+          "ci_low": 0.100886492289698,
+          "ci_high": 0.1524695702799952
+        },
+        "n_boot_valid": 1000
+      },
+      "balanced_accuracy": {
+        "leaky": {
+          "estimate": 0.7699532799654272,
+          "ci_low": 0.7542797482305801,
+          "ci_high": 0.7867042072634934
+        },
+        "safe": {
+          "estimate": 0.6612229740881334,
+          "ci_low": 0.6279359243697479,
+          "ci_high": 0.6950776054433753
+        },
+        "inflation": {
+          "estimate": 0.10873030587729382,
+          "ci_low": 0.08392009334836041,
+          "ci_high": 0.1331973903565483
+        },
+        "n_boot_valid": 1000
+      }
+    },
+    "Dementia_vs_Normal/logreg": {
+      "task": "Dementia_vs_Normal",
+      "model": "logreg",
+      "classes": [
+        "Normal",
+        "Dementia"
+      ],
+      "n_recordings": 610,
+      "n_epochs": 35820,
+      "class_counts": {
+        "Dementia": 245,
+        "Normal": 365
+      },
+      "search": true,
+      "auc": {
+        "leaky": {
+          "estimate": 0.8476679557422235,
+          "ci_low": 0.8225129952401058,
+          "ci_high": 0.8697020749474846
+        },
+        "safe": {
+          "estimate": 0.8729438076600504,
+          "ci_low": 0.8425691150741869,
+          "ci_high": 0.9000318407557142
+        },
+        "inflation": {
+          "estimate": -0.025275851917826886,
+          "ci_low": -0.03414051062878901,
+          "ci_high": -0.016306638582066223
+        },
+        "n_boot_valid": 1000
+      },
+      "balanced_accuracy": {
+        "leaky": {
+          "estimate": 0.7642952468166673,
+          "ci_low": 0.7415515137129625,
+          "ci_high": 0.7862956473408725
+        },
+        "safe": {
+          "estimate": 0.7786692759295499,
+          "ci_low": 0.7447250279850287,
+          "ci_high": 0.8122562240929155
+        },
+        "inflation": {
+          "estimate": -0.014374029112882658,
+          "ci_low": -0.0320520717043626,
+          "ci_high": 0.003314197523535931
+        },
+        "n_boot_valid": 1000
+      }
+    },
+    "Dementia_vs_Normal/lgbm": {
+      "task": "Dementia_vs_Normal",
+      "model": "lgbm",
+      "classes": [
+        "Normal",
+        "Dementia"
+      ],
+      "n_recordings": 610,
+      "n_epochs": 35820,
+      "class_counts": {
+        "Dementia": 245,
+        "Normal": 365
+      },
+      "search": true,
+      "auc": {
+        "leaky": {
+          "estimate": 0.9328787706264283,
+          "ci_low": 0.9191961109991504,
+          "ci_high": 0.9453050377244363
+        },
+        "safe": {
+          "estimate": 0.8885099245177523,
+          "ci_low": 0.8596740678196659,
+          "ci_high": 0.9135512288213099
+        },
+        "inflation": {
+          "estimate": 0.044368846108675974,
+          "ci_low": 0.028652378987217862,
+          "ci_high": 0.06206097749359376
+        },
+        "n_boot_valid": 1000
+      },
+      "balanced_accuracy": {
+        "leaky": {
+          "estimate": 0.8484270011932925,
+          "ci_low": 0.8308665932096061,
+          "ci_high": 0.8652638498370401
+        },
+        "safe": {
+          "estimate": 0.7793402292423819,
+          "ci_low": 0.746723498871971,
+          "ci_high": 0.8116235009486603
+        },
+        "inflation": {
+          "estimate": 0.06908677195091062,
+          "ci_low": 0.047870844682617736,
+          "ci_high": 0.09105349727001319
+        },
+        "n_boot_valid": 1000
+      }
+    }
+  },
+  "selection_outside": {
+    "3class/logreg": {
+      "task": "3class",
+      "model": "logreg",
+      "classes": [
+        "Normal",
+        "MCI",
+        "Dementia"
+      ],
+      "n_recordings": 942,
+      "n_epochs": 54995,
+      "class_counts": {
+        "Dementia": 245,
+        "MCI": 332,
+        "Normal": 365
+      },
+      "search": true,
+      "best_params_all_rows": {
+        "logisticregression__C": "0.01",
+        "selectkbest__k": "all"
+      },
+      "auc": {
+        "leaky": {
+          "estimate": 0.7434044076455032,
+          "ci_low": 0.7211520552321999,
+          "ci_high": 0.7658103096572209
+        },
+        "safe": {
+          "estimate": 0.7433657366532153,
+          "ci_low": 0.7211311691567511,
+          "ci_high": 0.7657366851037914
+        },
+        "inflation": {
+          "estimate": 3.867099228793691e-05,
+          "ci_low": -7.009926887623918e-05,
+          "ci_high": 0.00014827114961621924
+        },
+        "n_boot_valid": 1000
+      }
+    },
+    "3class/lgbm": {
+      "task": "3class",
+      "model": "lgbm",
+      "classes": [
+        "Normal",
+        "MCI",
+        "Dementia"
+      ],
+      "n_recordings": 942,
+      "n_epochs": 54995,
+      "class_counts": {
+        "Dementia": 245,
+        "MCI": 332,
+        "Normal": 365
+      },
+      "search": true,
+      "best_params_all_rows": {
+        "lgbmclassifier__learning_rate": "0.05",
+        "lgbmclassifier__num_leaves": "31",
+        "selectkbest__k": "all"
+      },
+      "auc": {
+        "leaky": {
+          "estimate": 0.7409333690580588,
+          "ci_low": 0.7191264785680933,
+          "ci_high": 0.7638004969944453
+        },
+        "safe": {
+          "estimate": 0.7412844223082274,
+          "ci_low": 0.719351707631143,
+          "ci_high": 0.763935425482105
+        },
+        "inflation": {
+          "estimate": -0.0003510532501685981,
+          "ci_low": -0.0024601232711412946,
+          "ci_high": 0.0016252924485298521
+        },
+        "n_boot_valid": 1000
+      }
+    },
+    "MCI_vs_Normal/logreg": {
+      "task": "MCI_vs_Normal",
+      "model": "logreg",
+      "classes": [
+        "Normal",
+        "MCI"
+      ],
+      "n_recordings": 697,
+      "n_epochs": 40607,
+      "class_counts": {
+        "MCI": 332,
+        "Normal": 365
+      },
+      "search": true,
+      "best_params_all_rows": {
+        "logisticregression__C": "0.01",
+        "selectkbest__k": "all"
+      },
+      "auc": {
+        "leaky": {
+          "estimate": 0.7332563129229246,
+          "ci_low": 0.6990801677470203,
+          "ci_high": 0.7714262387082329
+        },
+        "safe": {
+          "estimate": 0.7332893216702425,
+          "ci_low": 0.6990222869312802,
+          "ci_high": 0.7712685590411851
+        },
+        "inflation": {
+          "estimate": -3.30087473179308e-05,
+          "ci_low": -0.0002884978810066885,
+          "ci_high": 0.0002225136884620893
+        },
+        "n_boot_valid": 1000
+      }
+    },
+    "MCI_vs_Normal/lgbm": {
+      "task": "MCI_vs_Normal",
+      "model": "lgbm",
+      "classes": [
+        "Normal",
+        "MCI"
+      ],
+      "n_recordings": 697,
+      "n_epochs": 40607,
+      "class_counts": {
+        "MCI": 332,
+        "Normal": 365
+      },
+      "search": true,
+      "best_params_all_rows": {
+        "lgbmclassifier__learning_rate": "0.05",
+        "lgbmclassifier__num_leaves": "31",
+        "selectkbest__k": "all"
+      },
+      "auc": {
+        "leaky": {
+          "estimate": 0.7292044891896352,
+          "ci_low": 0.6935770891909615,
+          "ci_high": 0.7684999140093979
+        },
+        "safe": {
+          "estimate": 0.72861858392474,
+          "ci_low": 0.6927812328655353,
+          "ci_high": 0.7672134771825574
+        },
+        "inflation": {
+          "estimate": 0.0005859052648952146,
+          "ci_low": -0.004589368337777816,
+          "ci_high": 0.005548569693457705
+        },
+        "n_boot_valid": 1000
+      }
+    },
+    "Dementia_vs_Normal/logreg": {
+      "task": "Dementia_vs_Normal",
+      "model": "logreg",
+      "classes": [
+        "Normal",
+        "Dementia"
+      ],
+      "n_recordings": 610,
+      "n_epochs": 35820,
+      "class_counts": {
+        "Dementia": 245,
+        "Normal": 365
+      },
+      "search": true,
+      "best_params_all_rows": {
+        "logisticregression__C": "0.01",
+        "selectkbest__k": "all"
+      },
+      "auc": {
+        "leaky": {
+          "estimate": 0.8729773553256921,
+          "ci_low": 0.8425693928519646,
+          "ci_high": 0.9000701787898382
+        },
+        "safe": {
+          "estimate": 0.8729438076600504,
+          "ci_low": 0.8425691150741869,
+          "ci_high": 0.9000318407557142
+        },
+        "inflation": {
+          "estimate": 3.354766564167555e-05,
+          "ci_low": -0.00021403130347088788,
+          "ci_high": 0.000286099807631071
+        },
+        "n_boot_valid": 1000
+      }
+    },
+    "Dementia_vs_Normal/lgbm": {
+      "task": "Dementia_vs_Normal",
+      "model": "lgbm",
+      "classes": [
+        "Normal",
+        "Dementia"
+      ],
+      "n_recordings": 610,
+      "n_epochs": 35820,
+      "class_counts": {
+        "Dementia": 245,
+        "Normal": 365
+      },
+      "search": true,
+      "best_params_all_rows": {
+        "lgbmclassifier__learning_rate": "0.1",
+        "lgbmclassifier__num_leaves": "31",
+        "selectkbest__k": "all"
+      },
+      "auc": {
+        "leaky": {
+          "estimate": 0.8907352530053116,
+          "ci_low": 0.8625247925026229,
+          "ci_high": 0.916117407997168
+        },
+        "safe": {
+          "estimate": 0.8885099245177523,
+          "ci_low": 0.8596740678196659,
+          "ci_high": 0.9135512288213099
+        },
+        "inflation": {
+          "estimate": 0.002225328487559297,
+          "ci_low": -0.0013941459161224607,
+          "ci_high": 0.006553121351377047
+        },
+        "n_boot_valid": 1000
+      }
+    }
+  },
+  "validation_split": {
+    "3class/logreg": {
+      "note": "development data",
+      "task": "3class",
+      "model": "logreg",
+      "classes": [
+        "Normal",
+        "MCI",
+        "Dementia"
+      ],
+      "n_recordings": 942,
+      "n_epochs": 54995,
+      "class_counts": {
+        "Dementia": 245,
+        "MCI": 332,
+        "Normal": 365
+      },
+      "search": true,
+      "n_test": {
+        "all": 118,
+        "no_overlap": 81,
+        "overlap_only": 37
+      },
+      "all": {
+        "auc": {
+          "estimate": 0.6923747527580479,
+          "ci_low": 0.6237184407499484,
+          "ci_high": 0.765690355585398
+        },
+        "balanced_accuracy": 0.5021394064872325,
+        "calibration": {
+          "brier": 0.5812902463245523
+        }
+      },
+      "no_overlap": {
+        "auc": {
+          "estimate": 0.6869877158966918,
+          "ci_low": 0.5927069905640757,
+          "ci_high": 0.771188045705046
+        },
+        "balanced_accuracy": 0.5009582780480614,
+        "calibration": {
+          "brier": 0.5841990987567336
+        }
+      },
+      "overlap_only": {
+        "auc": {
+          "estimate": 0.7145674132630654,
+          "ci_low": 0.6161030962970618,
+          "ci_high": 0.8238330909286792
+        },
+        "balanced_accuracy": 0.5259740259740259,
+        "calibration": {
+          "brier": 0.5749222180270742
+        }
+      },
+      "inflation": {
+        "estimate": 0.005387036861356109,
+        "ci_low": -0.04698079511757307,
+        "ci_high": 0.05311070520211229
+      }
+    },
+    "3class/lgbm": {
+      "note": "development data",
+      "task": "3class",
+      "model": "lgbm",
+      "classes": [
+        "Normal",
+        "MCI",
+        "Dementia"
+      ],
+      "n_recordings": 942,
+      "n_epochs": 54995,
+      "class_counts": {
+        "Dementia": 245,
+        "MCI": 332,
+        "Normal": 365
+      },
+      "search": true,
+      "n_test": {
+        "all": 118,
+        "no_overlap": 81,
+        "overlap_only": 37
+      },
+      "all": {
+        "auc": {
+          "estimate": 0.7222981834251857,
+          "ci_low": 0.6567119141057339,
+          "ci_high": 0.7926064375537466
+        },
+        "balanced_accuracy": 0.5105590062111801,
+        "calibration": {
+          "brier": 0.5645618967971725
+        }
+      },
+      "no_overlap": {
+        "auc": {
+          "estimate": 0.7046019687319638,
+          "ci_low": 0.6185647264433762,
+          "ci_high": 0.7849396174908886
+        },
+        "balanced_accuracy": 0.5066342326404246,
+        "calibration": {
+          "brier": 0.5762251668558069
+        }
+      },
+      "overlap_only": {
+        "auc": {
+          "estimate": 0.7619865158995593,
+          "ci_low": 0.658688018000518,
+          "ci_high": 0.8595488009692298
+        },
+        "balanced_accuracy": 0.5497835497835498,
+        "calibration": {
+          "brier": 0.5390287920742162
+        }
+      },
+      "inflation": {
+        "estimate": 0.017696214693221912,
+        "ci_low": -0.03302813983533604,
+        "ci_high": 0.06135627153108713
+      }
+    },
+    "MCI_vs_Normal/logreg": {
+      "note": "development data",
+      "task": "MCI_vs_Normal",
+      "model": "logreg",
+      "classes": [
+        "Normal",
+        "MCI"
+      ],
+      "n_recordings": 697,
+      "n_epochs": 40607,
+      "class_counts": {
+        "MCI": 332,
+        "Normal": 365
+      },
+      "search": true,
+      "n_test": {
+        "all": 88,
+        "no_overlap": 62,
+        "overlap_only": 26
+      },
+      "all": {
+        "auc": {
+          "estimate": 0.672360248447205,
+          "ci_low": 0.5570801033591731,
+          "ci_high": 0.7810050843386928
+        },
+        "balanced_accuracy": 0.6770186335403727,
+        "calibration": {
+          "brier": 0.22909909062585862,
+          "intercept": -0.058847755858001956,
+          "slope": 0.9034065465361267
+        }
+      },
+      "no_overlap": {
+        "auc": {
+          "estimate": 0.5913865546218487,
+          "ci_low": 0.4507788339848694,
+          "ci_high": 0.7367545062695924
+        },
+        "balanced_accuracy": 0.6207983193277311,
+        "calibration": {
+          "brier": 0.25014522159211305,
+          "intercept": -0.1933902663082498,
+          "slope": 0.42315688751911834
+        }
+      },
+      "overlap_only": {
+        "auc": {
+          "estimate": 0.8333333333333333,
+          "ci_low": 0.6546130952380954,
+          "ci_high": 0.976193998309383
+        },
+        "balanced_accuracy": 0.8214285714285714,
+        "calibration": {
+          "brier": 0.17891216293709802,
+          "intercept": 0.978401214617022,
+          "slope": 3.2280600274908133
+        }
+      },
+      "inflation": {
+        "estimate": 0.08097369382535624,
+        "ci_low": 0.00018816683504872833,
+        "ci_high": 0.16359533542032878
+      }
+    },
+    "MCI_vs_Normal/lgbm": {
+      "note": "development data",
+      "task": "MCI_vs_Normal",
+      "model": "lgbm",
+      "classes": [
+        "Normal",
+        "MCI"
+      ],
+      "n_recordings": 697,
+      "n_epochs": 40607,
+      "class_counts": {
+        "MCI": 332,
+        "Normal": 365
+      },
+      "search": true,
+      "n_test": {
+        "all": 88,
+        "no_overlap": 62,
+        "overlap_only": 26
+      },
+      "all": {
+        "auc": {
+          "estimate": 0.6909937888198757,
+          "ci_low": 0.5757839707965566,
+          "ci_high": 0.8022016178266177
+        },
+        "balanced_accuracy": 0.6086956521739131,
+        "calibration": {
+          "brier": 0.22646175590540674,
+          "intercept": -0.05275364844569437,
+          "slope": 0.9080789399522652
+        }
+      },
+      "no_overlap": {
+        "auc": {
+          "estimate": 0.5976890756302522,
+          "ci_low": 0.4464029922779923,
+          "ci_high": 0.7431960227272728
+        },
+        "balanced_accuracy": 0.5409663865546219,
+        "calibration": {
+          "brier": 0.2526382248992019,
+          "intercept": -0.1904158908980106,
+          "slope": 0.40219298948732246
+        }
+      },
+      "overlap_only": {
+        "auc": {
+          "estimate": 0.8928571428571429,
+          "ci_low": 0.7443530701754386,
+          "ci_high": 0.9940476190476191
+        },
+        "balanced_accuracy": 0.7857142857142857,
+        "calibration": {
+          "brier": 0.16404094522789528,
+          "intercept": 1.728454182594857,
+          "slope": 4.541423815334687
+        }
+      },
+      "inflation": {
+        "estimate": 0.09330471318962352,
+        "ci_low": 0.014035767986452235,
+        "ci_high": 0.1744541938609875
+      }
+    },
+    "Dementia_vs_Normal/logreg": {
+      "note": "development data",
+      "task": "Dementia_vs_Normal",
+      "model": "logreg",
+      "classes": [
+        "Normal",
+        "Dementia"
+      ],
+      "n_recordings": 610,
+      "n_epochs": 35820,
+      "class_counts": {
+        "Dementia": 245,
+        "Normal": 365
+      },
+      "search": true,
+      "n_test": {
+        "all": 76,
+        "no_overlap": 53,
+        "overlap_only": 23
+      },
+      "all": {
+        "auc": {
+          "estimate": 0.8420289855072465,
+          "ci_low": 0.739540157802808,
+          "ci_high": 0.9229028486394558
+        },
+        "balanced_accuracy": 0.7572463768115942,
+        "calibration": {
+          "brier": 0.16026437559931778,
+          "intercept": -0.02783453513130685,
+          "slope": 1.2853870332347963
+        }
+      },
+      "no_overlap": {
+        "auc": {
+          "estimate": 0.8142414860681114,
+          "ci_low": 0.6928517316017316,
+          "ci_high": 0.9254037966537966
+        },
+        "balanced_accuracy": 0.7391640866873065,
+        "calibration": {
+          "brier": 0.1684258465365509,
+          "intercept": -0.4165855991308241,
+          "slope": 1.0817284608369688
+        }
+      },
+      "overlap_only": {
+        "auc": {
+          "estimate": 0.946969696969697,
+          "ci_low": 0.8256905594405595,
+          "ci_high": 1.0
+        },
+        "balanced_accuracy": 0.8181818181818181,
+        "calibration": {
+          "brier": 0.14145750778743268,
+          "intercept": 4.467374086004358,
+          "slope": 5.668406740735738
+        }
+      },
+      "inflation": {
+        "estimate": 0.027787499439135055,
+        "ci_low": -0.03300711619875222,
+        "ci_high": 0.09197742106038378
+      }
+    },
+    "Dementia_vs_Normal/lgbm": {
+      "note": "development data",
+      "task": "Dementia_vs_Normal",
+      "model": "lgbm",
+      "classes": [
+        "Normal",
+        "Dementia"
+      ],
+      "n_recordings": 610,
+      "n_epochs": 35820,
+      "class_counts": {
+        "Dementia": 245,
+        "Normal": 365
+      },
+      "search": true,
+      "n_test": {
+        "all": 76,
+        "no_overlap": 53,
+        "overlap_only": 23
+      },
+      "all": {
+        "auc": {
+          "estimate": 0.8956521739130435,
+          "ci_low": 0.8146129261363637,
+          "ci_high": 0.9609822272641331
+        },
+        "balanced_accuracy": 0.7956521739130434,
+        "calibration": {
+          "brier": 0.1311176635475451,
+          "intercept": 0.15226142910536306,
+          "slope": 1.4503557200466894
+        }
+      },
+      "no_overlap": {
+        "auc": {
+          "estimate": 0.8622291021671826,
+          "ci_low": 0.7580522971652004,
+          "ci_high": 0.9526333570412517
+        },
+        "balanced_accuracy": 0.7685758513931888,
+        "calibration": {
+          "brier": 0.14390950847684691,
+          "intercept": -0.24510402801964695,
+          "slope": 1.2217976352855868
+        }
+      },
+      "overlap_only": {
+        "auc": {
+          "estimate": 0.9924242424242424,
+          "ci_low": 0.9545454545454546,
+          "ci_high": 1.0
+        },
+        "balanced_accuracy": 0.8636363636363636,
+        "calibration": {
+          "brier": 0.10164080349306688,
+          "intercept": 7.5110076513183,
+          "slope": 7.326022518481333
+        }
+      },
+      "inflation": {
+        "estimate": 0.0334230717458609,
+        "ci_low": -0.009158729561171775,
+        "ci_high": 0.09108155569920282
+      }
+    }
+  },
+  "age_only_cv": {
+    "3class": {
+      "task": "3class",
+      "n_test": 942,
+      "auc": {
+        "estimate": 0.7022931554403099,
+        "ci_low": 0.6791516245083253,
+        "ci_high": 0.7240551793587292
+      }
+    },
+    "MCI_vs_Normal": {
+      "task": "MCI_vs_Normal",
+      "n_test": 697,
+      "auc": {
+        "estimate": 0.7528387522693514,
+        "ci_low": 0.7194410775590367,
+        "ci_high": 0.788721036953331
+      }
+    },
+    "Dementia_vs_Normal": {
+      "task": "Dementia_vs_Normal",
+      "n_test": 610,
+      "auc": {
+        "estimate": 0.8141291585127202,
+        "ci_low": 0.7799448000811241,
+        "ci_high": 0.8456216992715812
+      }
+    }
+  },
+  "fixed_sensitivity": {
+    "3class/logreg": {
+      "task": "3class",
+      "model": "logreg",
+      "classes": [
+        "Normal",
+        "MCI",
+        "Dementia"
+      ],
+      "n_recordings": 942,
+      "n_epochs": 54995,
+      "class_counts": {
+        "Dementia": 245,
+        "MCI": 332,
+        "Normal": 365
+      },
+      "search": false,
+      "auc": {
+        "leaky": {
+          "estimate": 0.7375100626722552,
+          "ci_low": 0.7199686855555673,
+          "ci_high": 0.7545571648476155
+        },
+        "safe": {
+          "estimate": 0.7437840287945049,
+          "ci_low": 0.7218121258704246,
+          "ci_high": 0.7661390662792485
+        },
+        "inflation": {
+          "estimate": -0.00627396612224973,
+          "ci_low": -0.015292979918055472,
+          "ci_high": 0.003552366567865247
+        },
+        "n_boot_valid": 1000
+      },
+      "balanced_accuracy": {
+        "leaky": {
+          "estimate": 0.5468737054441456,
+          "ci_low": 0.5289611644598383,
+          "ci_high": 0.5648749624810996
+        },
+        "safe": {
+          "estimate": 0.5521026796590892,
+          "ci_low": 0.5228453627931082,
+          "ci_high": 0.5817708406262262
+        },
+        "inflation": {
+          "estimate": -0.005228974214943616,
+          "ci_low": -0.022788836066334035,
+          "ci_high": 0.013035309389760746
+        },
+        "n_boot_valid": 1000
+      }
+    },
+    "3class/lgbm": {
+      "task": "3class",
+      "model": "lgbm",
+      "classes": [
+        "Normal",
+        "MCI",
+        "Dementia"
+      ],
+      "n_recordings": 942,
+      "n_epochs": 54995,
+      "class_counts": {
+        "Dementia": 245,
+        "MCI": 332,
+        "Normal": 365
+      },
+      "search": false,
+      "auc": {
+        "leaky": {
+          "estimate": 0.8125682971637529,
+          "ci_low": 0.7977564087276325,
+          "ci_high": 0.8274282608367812
+        },
+        "safe": {
+          "estimate": 0.7344115768674345,
+          "ci_low": 0.7121513963071363,
+          "ci_high": 0.757469287973515
+        },
+        "inflation": {
+          "estimate": 0.07815672029631837,
+          "ci_low": 0.06424548489245796,
+          "ci_high": 0.09064495870552351
+        },
+        "n_boot_valid": 1000
+      },
+      "balanced_accuracy": {
+        "leaky": {
+          "estimate": 0.6214754244074753,
+          "ci_low": 0.604056238983891,
+          "ci_high": 0.6415652434853055
+        },
+        "safe": {
+          "estimate": 0.5395164106243256,
+          "ci_low": 0.5093155268970692,
+          "ci_high": 0.5685711583790045
+        },
+        "inflation": {
+          "estimate": 0.08195901378314963,
+          "ci_low": 0.061147427879335005,
+          "ci_high": 0.10368877903537305
+        },
+        "n_boot_valid": 1000
+      }
+    },
+    "MCI_vs_Normal/logreg": {
+      "task": "MCI_vs_Normal",
+      "model": "logreg",
+      "classes": [
+        "Normal",
+        "MCI"
+      ],
+      "n_recordings": 697,
+      "n_epochs": 40607,
+      "class_counts": {
+        "MCI": 332,
+        "Normal": 365
+      },
+      "search": false,
+      "auc": {
+        "leaky": {
+          "estimate": 0.7337660119535157,
+          "ci_low": 0.7104599650277086,
+          "ci_high": 0.7598522316957684
+        },
+        "safe": {
+          "estimate": 0.7333470869780492,
+          "ci_low": 0.6986935711277921,
+          "ci_high": 0.7712995661034923
+        },
+        "inflation": {
+          "estimate": 0.00041892497546647256,
+          "ci_low": -0.01597020281347852,
+          "ci_high": 0.015545349954492648
+        },
+        "n_boot_valid": 1000
+      },
+      "balanced_accuracy": {
+        "leaky": {
+          "estimate": 0.6720893150794265,
+          "ci_low": 0.6531850199460928,
+          "ci_high": 0.6924616405938843
+        },
+        "safe": {
+          "estimate": 0.6694421521703251,
+          "ci_low": 0.6356407713251284,
+          "ci_high": 0.7028825309166001
+        },
+        "inflation": {
+          "estimate": 0.002647162909101386,
+          "ci_low": -0.01640813522691906,
+          "ci_high": 0.021359837962041956
+        },
+        "n_boot_valid": 1000
+      }
+    },
+    "MCI_vs_Normal/lgbm": {
+      "task": "MCI_vs_Normal",
+      "model": "lgbm",
+      "classes": [
+        "Normal",
+        "MCI"
+      ],
+      "n_recordings": 697,
+      "n_epochs": 40607,
+      "class_counts": {
+        "MCI": 332,
+        "Normal": 365
+      },
+      "search": false,
+      "auc": {
+        "leaky": {
+          "estimate": 0.8036598090415921,
+          "ci_low": 0.7822286186345164,
+          "ci_high": 0.8253213393081423
+        },
+        "safe": {
+          "estimate": 0.7241458986631457,
+          "ci_low": 0.6877269945992093,
+          "ci_high": 0.7631400456463022
+        },
+        "inflation": {
+          "estimate": 0.07951391037844635,
+          "ci_low": 0.057981638606197185,
+          "ci_high": 0.10009483022977736
+        },
+        "n_boot_valid": 1000
+      },
+      "balanced_accuracy": {
+        "leaky": {
+          "estimate": 0.7215944756965786,
+          "ci_low": 0.7023252106555417,
+          "ci_high": 0.7412844906101081
+        },
+        "safe": {
+          "estimate": 0.6549265555372173,
+          "ci_low": 0.6232894865667679,
+          "ci_high": 0.6894129796101245
+        },
+        "inflation": {
+          "estimate": 0.0666679201593613,
+          "ci_low": 0.04520646863272262,
+          "ci_high": 0.08840278737898864
+        },
+        "n_boot_valid": 1000
+      }
+    },
+    "Dementia_vs_Normal/logreg": {
+      "task": "Dementia_vs_Normal",
+      "model": "logreg",
+      "classes": [
+        "Normal",
+        "Dementia"
+      ],
+      "n_recordings": 610,
+      "n_epochs": 35820,
+      "class_counts": {
+        "Dementia": 245,
+        "Normal": 365
+      },
+      "search": false,
+      "auc": {
+        "leaky": {
+          "estimate": 0.8476679557422235,
+          "ci_low": 0.8225129952401058,
+          "ci_high": 0.8697020749474846
+        },
+        "safe": {
+          "estimate": 0.8742857142857143,
+          "ci_low": 0.8440622904078356,
+          "ci_high": 0.9009465178306728
+        },
+        "inflation": {
+          "estimate": -0.0266177585434908,
+          "ci_low": -0.03527541916530025,
+          "ci_high": -0.017486387046045833
+        },
+        "n_boot_valid": 1000
+      },
+      "balanced_accuracy": {
+        "leaky": {
+          "estimate": 0.7642952468166673,
+          "ci_low": 0.7415515137129625,
+          "ci_high": 0.7862956473408725
+        },
+        "safe": {
+          "estimate": 0.7820799552697791,
+          "ci_low": 0.7476929303867946,
+          "ci_high": 0.8138735195142376
+        },
+        "inflation": {
+          "estimate": -0.017784708453111864,
+          "ci_low": -0.03462082478475926,
+          "ci_high": 0.00033119224799251824
+        },
+        "n_boot_valid": 1000
+      }
+    },
+    "Dementia_vs_Normal/lgbm": {
+      "task": "Dementia_vs_Normal",
+      "model": "lgbm",
+      "classes": [
+        "Normal",
+        "Dementia"
+      ],
+      "n_recordings": 610,
+      "n_epochs": 35820,
+      "class_counts": {
+        "Dementia": 245,
+        "Normal": 365
+      },
+      "search": false,
+      "auc": {
+        "leaky": {
+          "estimate": 0.8984751949464752,
+          "ci_low": 0.8788949789990008,
+          "ci_high": 0.9158774808859561
+        },
+        "safe": {
+          "estimate": 0.8847078557450376,
+          "ci_low": 0.854467199822229,
+          "ci_high": 0.9099488786336233
+        },
+        "inflation": {
+          "estimate": 0.013767339201437578,
+          "ci_low": 0.0025325264733515544,
+          "ci_high": 0.026863461083573174
+        },
+        "n_boot_valid": 1000
+      },
+      "balanced_accuracy": {
+        "leaky": {
+          "estimate": 0.8051784942099005,
+          "ci_low": 0.782893719120952,
+          "ci_high": 0.8268354471010738
+        },
+        "safe": {
+          "estimate": 0.7786692759295499,
+          "ci_low": 0.7474189591679098,
+          "ci_high": 0.8116621505598317
+        },
+        "inflation": {
+          "estimate": 0.026509218280350577,
+          "ci_low": 0.008535367634812985,
+          "ci_high": 0.04389494158125839
+        },
+        "n_boot_valid": 1000
+      }
+    }
+  },
+  "provenance": {
+    "dataset": "caueeg",
+    "dataset_version": "annotation.json sha256:6d53e7ee3d1f",
+    "config": {
+      "tasks": [
+        "3class",
+        "MCI_vs_Normal",
+        "Dementia_vs_Normal"
+      ],
+      "models": [
+        "logreg",
+        "lgbm"
+      ],
+      "n_boot": 1000,
+      "seed": 0,
+      "search": true,
+      "fixed_sensitivity": true,
+      "max_epochs": 60
+    },
+    "seed": 0,
+    "git_commit": "e219fdba6ee84bb48ca436e7439aa792b6a490a4",
+    "package_version": "0.11.0",
+    "created_utc": "2026-11-24T11:28:41+00:00",
+    "resumed": [
+      {
+        "git_commit": "d616ce9f725d93f769277b7a7cf7123f1ddccafb",
+        "created_utc": "2026-11-25T09:39:17+00:00"
+      }
+    ]
+  }
+}
