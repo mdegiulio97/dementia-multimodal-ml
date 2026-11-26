@@ -126,4 +126,4 @@ EEG diagnostic tools for MCI and dementia, derived from the measured inflations.
 
 ## Deviations
 
-None.
+- 2026-11-26: extended by docs/analysis_plan_eeg_leakage_v2.md (tag eeg-leakage-plan-v2) before any locked set was opened; version 1 rules unchanged.

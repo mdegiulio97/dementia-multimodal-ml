@@ -30,15 +30,21 @@ def fake_repo(tmp_path):
 
 
 def test_lockbox_requires_tag(tmp_path, fake_repo):
-    with pytest.raises(RuntimeError, match="eeg-leakage-plan-v1"):
+    with pytest.raises(RuntimeError, match="eeg-leakage-plan-v2"):
         lockbox.open("caueeg_test", repo=fake_repo, log=tmp_path / "lock.log")
 
 
 def test_lockbox_single_use(tmp_path, fake_repo):
-    _git(fake_repo, "tag", "eeg-leakage-plan-v1")
+    _git(fake_repo, "tag", "eeg-leakage-plan-v2")
     log = tmp_path / "lock.log"
     lockbox.open("caueeg_test", repo=fake_repo, log=log)
     assert "caueeg_test" in log.read_text()
     with pytest.raises(RuntimeError, match="already opened"):
         lockbox.open("caueeg_test", repo=fake_repo, log=log)
     lockbox.open("ds004504_external", repo=fake_repo, log=log)
+
+
+def test_lockbox_ignores_v1_tag(tmp_path, fake_repo):
+    _git(fake_repo, "tag", "eeg-leakage-plan-v1")
+    with pytest.raises(RuntimeError, match="eeg-leakage-plan-v2"):
+        lockbox.open("caueeg_test", repo=fake_repo, log=tmp_path / "lock.log")

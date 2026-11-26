@@ -10,7 +10,7 @@ from pathlib import Path
 
 from dementia_ml import paths, provenance
 
-PLAN_TAG = "eeg-leakage-plan-v1"
+PLAN_TAG = "eeg-leakage-plan-v2"
 
 
 def default_log() -> Path:
