@@ -124,10 +124,10 @@ def _header(task, model, d, search=None) -> dict:
     return out
 
 
-def _cv_safe(d, y, model, seed, search, n_splits=5) -> np.ndarray:
+def _cv_safe(d, y, model, seed, search, n_splits=5, age=False) -> np.ndarray:
     """Epoch probabilities from folds grouped by person, everything fitted inside folds."""
     binary = _is_binary(y)
-    X, groups = _X(d), d.person.to_numpy()
+    X, groups = _X(d, age), d.person.to_numpy()
     prob = np.zeros((len(d),) if binary else (len(d), len(np.unique(y))))
     cv = StratifiedGroupKFold(n_splits=n_splits, shuffle=True, random_state=seed)
     for tr, te in cv.split(X, y, groups):
@@ -336,6 +336,22 @@ def age_probs(
     return te.index.to_numpy(), te.y.to_numpy(), _proba(fit, te[["age"]], _is_binary(tr.y))
 
 
+def age_cv_probs(
+    df: pd.DataFrame, task: str, seed: int = 0, n_splits: int = 5
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Age-only logistic regression, person-grouped CV: (recordings sorted, y, probability)."""
+    tr = _per_rec(df, task)
+    binary = _is_binary(tr.y)
+    model = LogisticRegression(max_iter=1000)
+    p = np.zeros((len(tr),) if binary else (len(tr), tr.y.nunique()))
+    cv = StratifiedGroupKFold(n_splits=n_splits, shuffle=True, random_state=seed)
+    for a, b in cv.split(tr[["age"]], tr.y, tr.person):
+        p[b] = _proba(
+            clone(model).fit(tr[["age"]].iloc[a], tr.y.iloc[a]), tr[["age"]].iloc[b], binary
+        )
+    return tr.index.to_numpy(), tr.y.to_numpy(), p
+
+
 def age_increment(
     train_df: pd.DataFrame, test_df: pd.DataFrame, task: str, model: Model, seed: int = 0,
     search: bool = True, n_boot: int = 1000, exclude: set[str] | None = None,
@@ -381,17 +397,8 @@ def age_only(
     n_boot: int = 1000, n_splits: int = 5,
 ) -> dict:  # fmt: skip
     """Logistic regression on age, one row per recording. Without a test table: grouped CV."""
-    tr = _per_rec(train_df, task)
-    binary = _is_binary(tr.y)
-    model = LogisticRegression(max_iter=1000)
     if test_df is None:
-        p = np.zeros((len(tr),) if binary else (len(tr), tr.y.nunique()))
-        cv = StratifiedGroupKFold(n_splits=n_splits, shuffle=True, random_state=seed)
-        for a, b in cv.split(tr[["age"]], tr.y, tr.person):
-            p[b] = _proba(
-                clone(model).fit(tr[["age"]].iloc[a], tr.y.iloc[a]), tr[["age"]].iloc[b], binary
-            )
-        y = tr.y.to_numpy()
+        _, y, p = age_cv_probs(train_df, task, seed, n_splits)
     else:
         _, y, p = age_probs(train_df, test_df, task)
     return {"task": task, "n_test": int(len(y)),
