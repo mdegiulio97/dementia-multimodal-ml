@@ -59,3 +59,16 @@ def test_run_writes_open_result_with_provenance(tmp_path):
     assert path.name == "eeg_repeat_ds006036.json" and path.parent.name == "open"
     assert {"pairing_check", "known_identity", "provenance"} <= res.keys()
     assert "logreg" in res["known_identity"]
+
+
+def test_run_v2_writes_identity_and_null(tmp_path):
+    a, b = _pair(n=20)
+    cfg = {"task": "Dementia_vs_Normal", "n_boot": 20, "seed": 0, "n_perm": 2,
+           "models": {"knn": {"name": "knn"}, "lgbm_fixed": {"name": "lgbm", "search": False}},
+           "identity_models": ["knn", "lgbm_fixed"], "null_models": ["knn"]}  # fmt: skip
+    path = repeat.run_v2(cfg, a, b, out_root=tmp_path)
+    res = json.loads(path.read_text())
+    assert path.name == "eeg_repeat_v2.json" and path.parent.name == "open"
+    assert set(res["known_identity"]) == {"knn", "lgbm_fixed"}
+    assert res["known_identity_null"]["knn"]["n_perm"] == 2
+    assert "provenance" in res

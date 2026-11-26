@@ -113,3 +113,40 @@ def run(cfg: dict, a: pd.DataFrame, b: pd.DataFrame, out_root: Path | None = Non
     path = paths.results_dir("open", out_root) / "eeg_repeat_ds006036.json"
     path.write_text(json.dumps(out, indent=2))
     return path
+
+
+def run_v2(
+    cfg: dict, a: pd.DataFrame, b: pd.DataFrame, windows: tuple | None = None,
+    out_root: Path | None = None, data_version: str = "unknown",
+) -> Path:  # fmt: skip
+    """Analysis plan v2 on ds004504 -> ds006036: the known-identity test for the added
+    models and the person-level label permutation (H2). ``windows`` = ((Xa, meta_a),
+    (Xb, meta_b)) when EEGNet is among the models. Aggregates only."""
+    from dementia_ml.eeg import models, permutation
+
+    specs, seed = cfg["models"], cfg["seed"]
+    store, wa, wb = None, None, None
+    if windows is not None:
+        from dementia_ml.eeg import deep
+
+        store, (wa, wb) = deep.stack(list(windows))
+
+    def tables(key):
+        return (wa, wb) if specs[key]["name"] == "eegnet" else (a, b)
+
+    out: dict = {"plan": "docs/analysis_plan_eeg_leakage_v2.md", "known_identity": {},
+                 "known_identity_null": {}}  # fmt: skip
+    for key in cfg["identity_models"]:
+        model, search = models.make_model(specs[key], store, seed)
+        out["known_identity"][key] = known_identity(
+            *tables(key), cfg["task"], model, seed, search, cfg["n_boot"]
+        )
+    for key in cfg["null_models"]:
+        model, search = models.make_model(specs[key], store, seed)
+        out["known_identity_null"][key] = permutation.known_identity_null(
+            a, b, cfg["task"], model, cfg["n_perm"], seed, search
+        )
+    out["provenance"] = provenance.block("ds004504+ds006036", data_version, cfg, seed)
+    path = paths.results_dir("open", out_root) / "eeg_repeat_v2.json"
+    path.write_text(json.dumps(out, indent=2))
+    return path

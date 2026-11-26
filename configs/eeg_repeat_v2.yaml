@@ -1,0 +1,14 @@
+# Known-identity test and person-level label permutation (H2), ds004504 -> ds006036.
+# Analysis plan v2 (docs/analysis_plan_eeg_leakage_v2.md, tag eeg-leakage-plan-v2).
+task: Dementia_vs_Normal   # AD vs CN; FTD not used
+models:
+  logreg: {name: logreg, search: true}
+  lgbm: {name: lgbm, search: true}
+  lgbm_fixed: {name: lgbm, search: false}
+  knn: {name: knn}
+  eegnet: {name: eegnet, params: {sfreq: 100.0, max_epochs: 15, patience: 4, batch_size: 64}}
+identity_models: [lgbm_fixed, knn, eegnet]   # logreg and lgbm are in eeg_repeat_ds006036.json
+null_models: [logreg, lgbm, knn]
+n_perm: 100
+n_boot: 1000
+seed: 0
