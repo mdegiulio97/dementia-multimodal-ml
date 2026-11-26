@@ -37,15 +37,15 @@ def pairing_check(a: pd.DataFrame, b: pd.DataFrame) -> dict:
             "mean_rank": float(ranks.mean()), "chance_top1": 1 / len(common)}  # fmt: skip
 
 
-def known_identity(
-    a: pd.DataFrame, b: pd.DataFrame, task: str = "Dementia_vs_Normal", model: str = "logreg",
-    seed: int = 0, search: bool = True, n_boot: int = 1000, n_splits: int = 5,
-) -> dict:  # fmt: skip
-    """Folds grouped by person on ``a``. For each person, *unseen* is the prediction on their
-    ``b`` recording by the model of the fold that held them out; *seen* is the prediction by
-    the model of the next fold, which had their ``a`` recording in training (one model each,
-    so neither arm is an ensemble). Paired bootstrap over people."""
-    da, ya = leakage._subset(a, task)
+def seen_unseen(
+    a: pd.DataFrame, b: pd.DataFrame, task: str = "Dementia_vs_Normal", model="logreg",
+    seed: int = 0, search: bool = True, n_splits: int = 5,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:  # fmt: skip
+    """Per person (sorted): y, seen and unseen probability on ``b``, and the internal
+    (held-out) probability on ``a``. Folds grouped by person on ``a``; *unseen* comes from
+    the model of the fold that held the person out, *seen* from the model of the next fold,
+    which had their ``a`` recording in training (one model each, so neither is an ensemble)."""
+    da, _ = leakage._subset(a, task)
     db, _ = leakage._subset(b, task)
     persons = sorted(set(da.person) & set(db.person))
     da = da[da.person.isin(persons)].reset_index(drop=True)
@@ -71,20 +71,31 @@ def known_identity(
     y = (label.loc[persons] == leakage.TASKS[task][1]).astype(int).to_numpy()
     unseen = np.array([pred_b[fold_of[p]][p] for p in persons])
     seen = np.array([pred_b[(fold_of[p] + 1) % n_splits][p] for p in persons])
-    p_int = internal.loc[persons].to_numpy()
+    return y, seen, unseen, internal.loc[persons].to_numpy()
+
+
+def known_identity(
+    a: pd.DataFrame, b: pd.DataFrame, task: str = "Dementia_vs_Normal", model="logreg",
+    seed: int = 0, search: bool = True, n_boot: int = 1000, n_splits: int = 5,
+) -> dict:  # fmt: skip
+    """Seen versus unseen AUC on ``b`` (see ``seen_unseen``). Paired bootstrap over people."""
+    y, seen, unseen, p_int = seen_unseen(a, b, task, model, seed, search, n_splits)
+    persons = leakage._subset(a, task)[0].groupby("person").label.first()
+    persons = persons[persons.index.isin(set(leakage._subset(b, task)[0].person))]
 
     def fn(i):
         return leakage._auc(y[i], seen[i]), leakage._auc(y[i], unseen[i])
 
-    pair = bootstrap.paired_ci(fn, n=len(persons), n_boot=n_boot, seed=seed)
+    pair = bootstrap.paired_ci(fn, n=len(y), n_boot=n_boot, seed=seed)
     auc = {"seen": pair["leaky"], "unseen": pair["safe"], "inflation": pair["inflation"],
            "n_boot_valid": pair.get("n_boot_valid")}  # fmt: skip
     return {
-        "task": task, "model": model, "search": search, "n_splits": n_splits,
-        "n_persons": len(persons), "class_counts": label.value_counts().astype(int).to_dict(),
+        "task": task, "model": leakage.model_name(model),
+        "search": leakage.uses_search(model, search), "n_splits": n_splits,
+        "n_persons": len(y), "class_counts": persons.value_counts().astype(int).to_dict(),
         "auc": auc,
         "internal_unseen_auc": leakage._ci(lambda i: leakage._auc(y[i], p_int[i]),
-                                           len(persons), n_boot, seed),
+                                           len(y), n_boot, seed),
     }  # fmt: skip
 
 

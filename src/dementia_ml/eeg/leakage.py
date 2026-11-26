@@ -143,12 +143,9 @@ def _is_binary(y) -> bool:
 # --- leakage arms --------------------------------------------------------------------
 
 
-def epoch_vs_recording(
-    df: pd.DataFrame, task: str, model: str, seed: int = 0, search: bool = True,
-    n_boot: int = 1000, n_splits: int = 5,
-) -> dict:  # fmt: skip
-    """Leaky: folds over epochs, metric over epochs. Safe: folds by person, metric over recordings."""
-    d, y = _subset(df, task)
+def epoch_arms(d, y, model, seed: int, search: bool, n_splits: int = 5):
+    """(leaky, safe) epoch probabilities: stratified folds over epochs, and folds grouped
+    by person with everything fitted inside folds."""
     binary = _is_binary(y)
     X = _X(d)
     leaky = np.zeros((len(d),) if binary else (len(d), len(np.unique(y))))
@@ -156,7 +153,16 @@ def epoch_vs_recording(
     for tr, te in StratifiedKFold(n_splits, shuffle=True, random_state=seed).split(X, y):
         est = _fit(_estimator(model, seed, search), X[tr], y[tr], epoch_groups[tr])
         leaky[te] = _proba(est, X[te], binary)
-    safe = _cv_safe(d, y, model, seed, search, n_splits)
+    return leaky, _cv_safe(d, y, model, seed, search, n_splits)
+
+
+def epoch_vs_recording(
+    df: pd.DataFrame, task: str, model: str, seed: int = 0, search: bool = True,
+    n_boot: int = 1000, n_splits: int = 5,
+) -> dict:  # fmt: skip
+    """Leaky: folds over epochs, metric over epochs. Safe: folds by person, metric over recordings."""
+    d, y = _subset(df, task)
+    leaky, safe = epoch_arms(d, y, model, seed, search, n_splits)
     recs, y_rec, p_rec = _by_recording(d, y, safe)
     rows = {r: np.flatnonzero(d.recording.to_numpy() == r) for r in recs}
     rec_rows = [rows[r] for r in recs]
