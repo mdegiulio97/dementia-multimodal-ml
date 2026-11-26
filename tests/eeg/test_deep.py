@@ -40,3 +40,52 @@ def test_eegnet_learns_synthetic_alpha_difference():
     assert {"auc", "balanced_accuracy", "subject_predictions", "n_subjects", "classes"} <= set(res)
     assert res["n_subjects"] == 24 and len(res["subject_predictions"]) == 24
     assert res["train_loss_first"] > res["train_loss_last"]
+
+
+def _window_tables(n_rec=12, per_rec=6, n_times=200, seed=0):
+    rng = np.random.default_rng(seed)
+    t = np.arange(n_times) / 100.0
+    X, rows = [], []
+    for r in range(n_rec):
+        label = "Dementia" if r % 2 else "Normal"
+        amp = 0.5 if r % 2 else 2.0
+        for _ in range(per_rec):
+            X.append(amp * np.sin(2 * np.pi * 10 * t + rng.uniform(0, 6))
+                     + rng.normal(0, 1, (19, n_times)))  # fmt: skip
+            rows.append({"recording": f"w{seed}_{r:03d}", "person": f"w{seed}_{r:03d}",
+                         "label": label, "age": 70.0, "win": len(rows)})  # fmt: skip
+    return np.asarray(X, dtype=np.float32), pd.DataFrame(rows)
+
+
+def test_store_not_copied_by_clone():
+    from sklearn.base import clone
+
+    X, meta = _window_tables()
+    store = deep.WindowStore(X, meta.recording.to_numpy())
+    assert clone(deep.EEGNetClassifier(store)).store is store
+
+
+def test_stack_reindexes_windows():
+    a, b = _window_tables(seed=0), _window_tables(seed=1)
+    store, (ma, mb) = deep.stack([a, b])
+    assert store.X.shape[0] == len(ma) + len(mb)
+    assert mb.win.min() == len(ma)
+    assert list(store.recording[mb.win.to_numpy()]) == list(mb.recording)
+
+
+def test_eegnet_runs_in_official_split():
+    from dementia_ml.eeg import leakage
+
+    store, (tr, te) = deep.stack([_window_tables(seed=0), _window_tables(seed=1)])
+    est = deep.EEGNetClassifier(store, max_epochs=2, patience=2, batch_size=16)
+    out = leakage.official_split(tr, te, {te.recording.iloc[0]}, "Dementia_vs_Normal", est,
+                                 n_boot=20)  # fmt: skip
+    assert out["model"] == "eegnet" and 0 <= out["all"]["auc"]["estimate"] <= 1
+
+
+def test_eegnet_receives_no_age():
+    from dementia_ml.eeg import leakage
+
+    _, meta = _window_tables()
+    with pytest.raises(ValueError, match="EEGNet receives no age"):
+        leakage._X(meta, age=True)

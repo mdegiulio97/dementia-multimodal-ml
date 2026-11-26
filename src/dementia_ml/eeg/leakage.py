@@ -38,7 +38,10 @@ def _subset(df: pd.DataFrame, task: str) -> tuple[pd.DataFrame, np.ndarray]:
 
 def _X(d: pd.DataFrame, age: bool = False) -> np.ndarray:
     """Feature matrix; with ``age`` the age column is appended last (analysis plan v2, 5)."""
-    X = d.drop(columns=[c for c in META if c in d.columns]).to_numpy(dtype=float)
+    feats = d.drop(columns=[c for c in META if c in d.columns])
+    if age and list(feats.columns) == ["win"]:
+        raise ValueError("EEGNet receives no age (analysis plan v2, section 4)")
+    X = feats.to_numpy(dtype=float)
     if not age:
         return X
     missing = int(d.age.isna().sum())

@@ -15,6 +15,7 @@ import numpy as np
 import pandas as pd
 import torch
 from braindecode.models import EEGNet
+from sklearn.base import BaseEstimator, ClassifierMixin
 from sklearn.model_selection import GroupShuffleSplit
 
 from dementia_ml.eeg import io
@@ -177,3 +178,124 @@ def run(
         "train_loss_last": float(np.mean(last)),
         "subject_predictions": preds,
     }
+
+
+# --- EEGNet as a scikit-learn estimator over a window store (analysis plan v2, 4) ------
+
+
+class WindowStore:
+    """Windows (n, channels, times) and the recording of each window. Never copied: the
+    leakage arms clone estimators, and a clone must share the store, not duplicate it."""
+
+    def __init__(self, X: np.ndarray, recording: np.ndarray):
+        self.X = X
+        self.recording = np.asarray(recording)
+
+    def __deepcopy__(self, memo):
+        return self
+
+
+def stack(tables: list[tuple[np.ndarray, pd.DataFrame]]) -> tuple[WindowStore, list[pd.DataFrame]]:
+    """One store for several window tables; each table's ``win`` re-indexed into it."""
+    metas, offset = [], 0
+    for X, meta in tables:
+        metas.append(meta.assign(win=meta.win.to_numpy() + offset))
+        offset += len(X)
+    X = np.concatenate([x for x, _ in tables])
+    rec = np.empty(len(X), dtype=object)
+    for m in metas:
+        rec[m.win.to_numpy()] = m.recording.to_numpy()
+    return WindowStore(X, rec), metas
+
+
+def _device(device: str) -> str:
+    if device == "auto":
+        return "cuda" if torch.cuda.is_available() else "cpu"
+    return device
+
+
+class EEGNetClassifier(ClassifierMixin, BaseEstimator):
+    """EEGNet whose ``X`` is one column of window indices into ``store``. Early stopping
+    on 20% of the training recordings (grouped by recording). Batches are cast to float32
+    one at a time, so a float16 store is never copied whole."""
+
+    name = "eegnet"
+
+    def __init__(self, store=None, sfreq=100.0, seed=0, max_epochs=15, patience=4,
+                 batch_size=64, device="auto"):  # fmt: skip
+        self.store = store
+        self.sfreq = sfreq
+        self.seed = seed
+        self.max_epochs = max_epochs
+        self.patience = patience
+        self.batch_size = batch_size
+        self.device = device
+
+    def _batches(self, idx, shuffle_gen=None):
+        order = (
+            idx[torch.randperm(len(idx), generator=shuffle_gen).numpy()]
+            if shuffle_gen is not None else idx
+        )  # fmt: skip
+        for i in range(0, len(order), self.batch_size):
+            b = order[i : i + self.batch_size]
+            yield b, torch.from_numpy(np.asarray(self.store.X[b], dtype=np.float32))
+
+    def _loss(self, idx, ymap, loss_fn, dev):
+        self.model_.eval()
+        total = 0.0
+        with torch.no_grad():
+            for b, xb in self._batches(idx):
+                yb = torch.from_numpy(ymap[b])
+                total += float(loss_fn(self.model_(xb.to(dev)), yb.to(dev))) * len(b)
+        return total / len(idx)
+
+    def fit(self, X, y):
+        idx = np.asarray(X)[:, 0].astype(int)
+        y = np.asarray(y)
+        self.classes_ = np.unique(y)
+        yi = np.searchsorted(self.classes_, y).astype(np.int64)
+        ymap = np.zeros(len(self.store.X), dtype=np.int64)
+        ymap[idx] = yi
+        gss = GroupShuffleSplit(n_splits=1, test_size=0.2, random_state=self.seed)
+        tr, va = next(gss.split(idx, groups=self.store.recording[idx]))
+        tr, va = idx[tr], idx[va]
+        dev = _device(self.device)
+        torch.manual_seed(self.seed)
+        n_chans, n_times = self.store.X.shape[1:]
+        self.model_ = EEGNet(n_chans=n_chans, n_outputs=len(self.classes_), n_times=n_times,
+                             sfreq=self.sfreq, kernel_length=int(self.sfreq // 2)).to(dev)  # fmt: skip
+        opt = torch.optim.AdamW(self.model_.parameters(), lr=1e-3, weight_decay=1e-3)
+        loss_fn = torch.nn.CrossEntropyLoss()
+        gen = torch.Generator().manual_seed(self.seed)
+        best, best_state, wait, self.history_ = np.inf, None, 0, []
+        for _ in range(self.max_epochs):
+            self.model_.train()
+            total = 0.0
+            for b, xb in self._batches(tr, gen):
+                yb = torch.from_numpy(ymap[b]).to(dev)
+                opt.zero_grad()
+                loss = loss_fn(self.model_(xb.to(dev)), yb)
+                loss.backward()
+                opt.step()
+                total += float(loss.detach()) * len(b)
+            self.history_.append(total / len(tr))
+            val = self._loss(va, ymap, loss_fn, dev)
+            if val < best - 1e-4:
+                best, wait = val, 0
+                best_state = {k: v.detach().clone() for k, v in self.model_.state_dict().items()}
+            else:
+                wait += 1
+                if wait >= self.patience:
+                    break
+        self.model_.load_state_dict(best_state)
+        self.model_.eval()
+        return self
+
+    def predict_proba(self, X):
+        idx = np.asarray(X)[:, 0].astype(int)
+        dev = _device(self.device)
+        out = []
+        with torch.no_grad():
+            for _, xb in self._batches(idx):
+                out.append(torch.softmax(self.model_(xb.to(dev)), dim=1).cpu().numpy())
+        return np.concatenate(out)
