@@ -10,12 +10,14 @@ from lightgbm import LGBMClassifier
 from sklearn.feature_selection import SelectKBest, f_classif
 from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import GridSearchCV, GroupKFold
+from sklearn.neighbors import KNeighborsClassifier
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
 from dementia_ml.eeg import classify
 
-Model = Literal["logreg", "lgbm"]
+Model = Literal["logreg", "lgbm", "knn"]
+KNN_K = 5  # analysis plan v2, section 4: fixed, never searched
 K_GRID = [10, 20, 50, "all"]
 GRIDS = {
     "logreg": {"logisticregression__C": [0.01, 0.1, 1, 10]},
@@ -38,6 +40,8 @@ def _classifier(model: Model, seed: int):
 
 
 def make_search(model: Model, seed: int = 0, n_jobs: int = 8) -> GridSearchCV:
+    if model == "knn":
+        raise ValueError("knn has no search (analysis plan v2, section 4)")
     pipe = make_pipeline(StandardScaler(), SelectKBest(f_classif), _classifier(model, seed))
     return GridSearchCV(
         pipe,
@@ -50,5 +54,7 @@ def make_search(model: Model, seed: int = 0, n_jobs: int = 8) -> GridSearchCV:
 
 
 def fixed_model(model: Model, seed: int = 0):
-    """The package's fixed-hyperparameter models (sensitivity analysis)."""
+    """The package's fixed-hyperparameter models (sensitivity analysis) and k-NN."""
+    if model == "knn":
+        return make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=KNN_K))
     return classify._model(model, seed)

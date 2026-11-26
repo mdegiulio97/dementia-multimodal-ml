@@ -23,3 +23,18 @@ def test_search_fits_with_groups_and_caps_k():
     groups = np.repeat(np.arange(24), 5)
     s = nested.make_search("logreg", 0).fit(X, y, groups=groups)
     assert s.predict_proba(X).shape == (120, 2)
+
+
+def test_knn_fixed_has_five_neighbours():
+    from sklearn.preprocessing import StandardScaler
+
+    m = nested.fixed_model("knn", 0)
+    assert m[-1].n_neighbors == 5
+    assert isinstance(m[0], StandardScaler)
+
+
+def test_knn_has_no_search():
+    import pytest
+
+    with pytest.raises(ValueError, match="knn has no search"):
+        nested.make_search("knn", 0)

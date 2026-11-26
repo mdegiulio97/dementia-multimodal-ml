@@ -9,9 +9,9 @@ import itertools
 
 import numpy as np
 import pandas as pd
-from sklearn.base import clone
+from sklearn.base import BaseEstimator, clone
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import roc_auc_score
+from sklearn.metrics import accuracy_score, roc_auc_score
 from sklearn.model_selection import GridSearchCV, StratifiedGroupKFold, StratifiedKFold
 
 from dementia_ml.eeg import nested
@@ -36,12 +36,35 @@ def _subset(df: pd.DataFrame, task: str) -> tuple[pd.DataFrame, np.ndarray]:
     return d, y
 
 
-def _X(d: pd.DataFrame) -> np.ndarray:
-    return d.drop(columns=[c for c in META if c in d.columns]).to_numpy(dtype=float)
+def _X(d: pd.DataFrame, age: bool = False) -> np.ndarray:
+    """Feature matrix; with ``age`` the age column is appended last (analysis plan v2, 5)."""
+    X = d.drop(columns=[c for c in META if c in d.columns]).to_numpy(dtype=float)
+    if not age:
+        return X
+    missing = int(d.age.isna().sum())
+    if missing:
+        raise ValueError(f"age missing for {missing} rows")
+    return np.column_stack([X, d.age.to_numpy(dtype=float)])
 
 
-def _estimator(model: str, seed: int, search: bool):
-    return nested.make_search(model, seed) if search else nested.fixed_model(model, seed)
+Model = str | BaseEstimator
+
+
+def model_name(model: Model) -> str:
+    return model if isinstance(model, str) else getattr(model, "name", type(model).__name__)
+
+
+def uses_search(model: Model, search: bool) -> bool:
+    """k-NN and estimator objects are never searched."""
+    return bool(search) and isinstance(model, str) and model != "knn"
+
+
+def _estimator(model: Model, seed: int, search: bool):
+    if not isinstance(model, str):
+        return model
+    if uses_search(model, search):
+        return nested.make_search(model, seed)
+    return nested.fixed_model(model, seed)
 
 
 def _fit(est, X, y, groups):
@@ -62,9 +85,16 @@ def _auc(y, p) -> float:
     return float(roc_auc_score(y, p, multi_class="ovr", labels=range(p.shape[1])))
 
 
+def _pred(p) -> np.ndarray:
+    return (p >= 0.5).astype(int) if p.ndim == 1 else p.argmax(axis=1)
+
+
+def _acc(y, p) -> float:
+    return float(accuracy_score(y, _pred(p)))
+
+
 def _bacc(y, p) -> float:
-    pred = (p >= 0.5).astype(int) if p.ndim == 1 else p.argmax(axis=1)
-    return metrics.balanced_accuracy(y, pred)
+    return metrics.balanced_accuracy(y, _pred(p))
 
 
 def _by_recording(d: pd.DataFrame, y: np.ndarray, prob: np.ndarray):
@@ -86,11 +116,11 @@ def _counts(d: pd.DataFrame) -> dict:
 
 
 def _header(task, model, d, search=None) -> dict:
-    out = {"task": task, "model": model, "classes": TASKS[task][0],
+    out = {"task": task, "model": model_name(model), "classes": TASKS[task][0],
            "n_recordings": int(d.recording.nunique()), "n_epochs": int(len(d)),
            "class_counts": _counts(d)}  # fmt: skip
     if search is not None:
-        out["search"] = search
+        out["search"] = uses_search(model, search)
     return out
 
 
@@ -181,26 +211,29 @@ def _calibration(y, p) -> dict:
 
 def official_split(
     train_df: pd.DataFrame, test_df: pd.DataFrame, overlap: set[str], task: str, model: str,
-    seed: int = 0, search: bool = True, n_boot: int = 1000,
+    seed: int = 0, search: bool = True, n_boot: int = 1000, age: bool = False,
 ) -> dict:  # fmt: skip
     """Fit on train; metrics on all test recordings, without the overlapping ones, and on
-    the overlapping ones alone. Inflation = all - no-overlap (paired over test recordings)."""
+    the overlapping ones alone. Inflation = all - no-overlap (paired over test recordings).
+    With ``age`` the age column is a feature too."""
     dtr, ytr = _subset(train_df, task)
     dte, yte = _subset(test_df, task)
     binary = _is_binary(ytr)
-    est = _fit(_estimator(model, seed, search), _X(dtr), ytr, dtr.person.to_numpy())
-    recs, y_rec, p_rec = _by_recording(dte, yte, _proba(est, _X(dte), binary))
+    est = _fit(_estimator(model, seed, search), _X(dtr, age), ytr, dtr.person.to_numpy())
+    recs, y_rec, p_rec = _by_recording(dte, yte, _proba(est, _X(dte, age), binary))
     is_ov = np.isin(recs, list(overlap))
     sets = {"all": np.ones(len(recs), bool), "no_overlap": ~is_ov, "overlap_only": is_ov}
-    out = {**_header(task, model, dtr, search),
+    out = {**_header(task, model, dtr, search), "age": age,
            "n_test": {k: int(m.sum()) for k, m in sets.items()}}  # fmt: skip
     for name, m in sets.items():
         yy, pp = y_rec[m], p_rec[m]
         if len(np.unique(yy)) < 2:  # metrics undefined on a single-class subset
-            out[name] = {"auc": None, "balanced_accuracy": None, "calibration": None}
+            out[name] = {"auc": None, "accuracy": None, "balanced_accuracy": None,
+                         "calibration": None}  # fmt: skip
             continue
         out[name] = {
             "auc": _ci(lambda i, yy=yy, pp=pp: _auc(yy[i], pp[i]), int(m.sum()), n_boot, seed),
+            "accuracy": _acc(yy, pp),
             "balanced_accuracy": _bacc(yy, pp),
             "calibration": _calibration(yy, pp),
         }

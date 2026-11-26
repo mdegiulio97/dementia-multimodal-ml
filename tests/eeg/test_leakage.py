@@ -101,3 +101,49 @@ def test_official_split_inflation_null_when_no_overlap_single_class(split_tables
         n_boot=50,
     )
     assert out["inflation"] is None
+
+
+def test_knn_runs_in_epoch_arm_without_search(person_table):
+    out = leakage.epoch_vs_recording(
+        person_table, "Dementia_vs_Normal", "knn", search=True, n_boot=50
+    )
+    assert out["search"] is False and out["model"] == "knn"
+    assert 0 <= out["auc"]["leaky"]["estimate"] <= 1
+
+
+def test_X_age_appends_column(person_table):
+    d = person_table
+    with_age = leakage._X(d, age=True)
+    assert with_age.shape[1] == leakage._X(d).shape[1] + 1
+    np.testing.assert_array_equal(with_age[:, -1], d.age.to_numpy())
+
+
+def test_X_age_missing_raises(person_table):
+    d = person_table.copy()
+    d.loc[0, "age"] = np.nan
+    with pytest.raises(ValueError, match="age missing for 1 rows"):
+        leakage._X(d, age=True)
+
+
+def test_official_split_reports_accuracy(split_tables):
+    out = leakage.official_split(
+        *split_tables, task="Dementia_vs_Normal", model="logreg", search=False, n_boot=50
+    )
+    assert 0 <= out["all"]["accuracy"] <= 1
+
+
+def test_official_split_with_age(split_tables):
+    out = leakage.official_split(
+        *split_tables, task="Dementia_vs_Normal", model="logreg", search=False, n_boot=50, age=True
+    )
+    assert out["age"] is True
+
+
+def test_estimator_object_passes_through(split_tables):
+    from sklearn.linear_model import LogisticRegression
+
+    est = LogisticRegression(max_iter=1000)
+    est.name = "plainlr"
+    out = leakage.official_split(*split_tables, task="Dementia_vs_Normal", model=est,
+                                 search=True, n_boot=50)  # fmt: skip
+    assert out["model"] == "plainlr" and out["search"] is False
