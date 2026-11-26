@@ -209,17 +209,26 @@ def _calibration(y, p) -> dict:
     return out
 
 
+def fit_for(
+    train_df: pd.DataFrame, task: str, model: Model, seed: int = 0, search: bool = True,
+    age: bool = False,
+):  # fmt: skip
+    """The estimator fitted on the training recordings of ``task``."""
+    dtr, ytr = _subset(train_df, task)
+    return _fit(_estimator(model, seed, search), _X(dtr, age), ytr, dtr.person.to_numpy())
+
+
 def official_split(
     train_df: pd.DataFrame, test_df: pd.DataFrame, overlap: set[str], task: str, model: str,
-    seed: int = 0, search: bool = True, n_boot: int = 1000, age: bool = False,
+    seed: int = 0, search: bool = True, n_boot: int = 1000, age: bool = False, fitted=None,
 ) -> dict:  # fmt: skip
     """Fit on train; metrics on all test recordings, without the overlapping ones, and on
     the overlapping ones alone. Inflation = all - no-overlap (paired over test recordings).
-    With ``age`` the age column is a feature too."""
+    With ``age`` the age column is a feature too. ``fitted`` skips the fit."""
     dtr, ytr = _subset(train_df, task)
     dte, yte = _subset(test_df, task)
     binary = _is_binary(ytr)
-    est = _fit(_estimator(model, seed, search), _X(dtr, age), ytr, dtr.person.to_numpy())
+    est = fitted if fitted is not None else fit_for(train_df, task, model, seed, search, age)
     recs, y_rec, p_rec = _by_recording(dte, yte, _proba(est, _X(dte, age), binary))
     is_ov = np.isin(recs, list(overlap))
     sets = {"all": np.ones(len(recs), bool), "no_overlap": ~is_ov, "overlap_only": is_ov}
@@ -312,18 +321,67 @@ def select_on_test(
     }  # fmt: skip
 
 
+def _per_rec(df: pd.DataFrame, task: str) -> pd.DataFrame:
+    d, y = _subset(df, task)
+    r = pd.DataFrame({"recording": d.recording, "person": d.person, "age": d.age, "y": y})
+    return r.groupby("recording", sort=True).first()
+
+
+def age_probs(
+    train_df: pd.DataFrame, test_df: pd.DataFrame, task: str
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Age-only logistic regression fitted on train: (recordings sorted, y, probability)."""
+    tr, te = _per_rec(train_df, task), _per_rec(test_df, task)
+    fit = LogisticRegression(max_iter=1000).fit(tr[["age"]], tr.y)
+    return te.index.to_numpy(), te.y.to_numpy(), _proba(fit, te[["age"]], _is_binary(tr.y))
+
+
+def age_increment(
+    train_df: pd.DataFrame, test_df: pd.DataFrame, task: str, model: Model, seed: int = 0,
+    search: bool = True, n_boot: int = 1000, exclude: set[str] | None = None,
+    fitted: dict | None = None,
+) -> dict:  # fmt: skip
+    """Age only, EEG and EEG plus age scored on the same test recordings, with paired
+    bootstrap increments over age (analysis plan v2, H-age). ``exclude`` drops test
+    recordings (e.g. the overlapping ones); ``fitted`` = {"eeg": est, "eeg_age": est}."""
+    if exclude:
+        test_df = test_df[~test_df.recording.isin(list(exclude))]
+    fitted = fitted or {}
+    dte, yte = _subset(test_df, task)
+    binary = TASKS[task][1] is not None
+    recs, y, p_age = age_probs(train_df, test_df, task)
+    probs = {"age_only": p_age}
+    for key, age in (("eeg", False), ("eeg_age", True)):
+        est = fitted.get(key)
+        if est is None:
+            est = fit_for(train_df, task, model, seed, search, age)
+        r, yy, pp = _by_recording(dte, yte, _proba(est, _X(dte, age), binary))
+        if not (np.array_equal(r, recs) and np.array_equal(yy, y)):
+            raise RuntimeError("age and EEG predictions are not aligned")
+        probs[key] = pp
+    out = {"task": task, "model": model_name(model), "search": uses_search(model, search),
+           "n_test": int(len(y))}  # fmt: skip
+    for key, p in probs.items():
+        out[key] = {"auc": _ci(lambda i, p=p: _auc(y[i], p[i]), len(y), n_boot, seed),
+                    "accuracy": _acc(y, p), "balanced_accuracy": _bacc(y, p)}  # fmt: skip
+    for key in ("eeg", "eeg_age"):
+        p = probs[key]
+
+        def fn(i, p=p):
+            return _auc(y[i], p[i]), _auc(y[i], p_age[i])
+
+        out[f"{key}_minus_age"] = bootstrap.paired_ci(fn, n=len(y), n_boot=n_boot, seed=seed)[
+            "inflation"
+        ]
+    return out
+
+
 def age_only(
     train_df: pd.DataFrame, test_df: pd.DataFrame | None, task: str, seed: int = 0,
     n_boot: int = 1000, n_splits: int = 5,
 ) -> dict:  # fmt: skip
     """Logistic regression on age, one row per recording. Without a test table: grouped CV."""
-
-    def per_rec(df):
-        d, y = _subset(df, task)
-        r = pd.DataFrame({"recording": d.recording, "person": d.person, "age": d.age, "y": y})
-        return r.groupby("recording", sort=True).first()
-
-    tr = per_rec(train_df)
+    tr = _per_rec(train_df, task)
     binary = _is_binary(tr.y)
     model = LogisticRegression(max_iter=1000)
     if test_df is None:
@@ -335,8 +393,6 @@ def age_only(
             )
         y = tr.y.to_numpy()
     else:
-        te = per_rec(test_df)
-        fit = clone(model).fit(tr[["age"]], tr.y)
-        p, y = _proba(fit, te[["age"]], binary), te.y.to_numpy()
+        _, y, p = age_probs(train_df, test_df, task)
     return {"task": task, "n_test": int(len(y)),
             "auc": _ci(lambda i: _auc(y[i], p[i]), len(y), n_boot, seed)}  # fmt: skip

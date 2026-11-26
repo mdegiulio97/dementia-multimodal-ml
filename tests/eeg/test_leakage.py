@@ -169,3 +169,63 @@ def test_overlap_contrast_single_class_not_estimable(split_tables):
         n_boot=50,
     )  # fmt: skip
     assert "not_estimable" in out["overlap_contrast"]
+
+
+@pytest.fixture
+def age_tables():
+    """Age separates the classes; the spectral features carry only a person fingerprint."""
+    return _table(40, 10, signal=0.0, person_dims=5, seed=3, prefix="t"), _table(
+        30, 10, signal=0.0, person_dims=5, seed=4, prefix="s"
+    )
+
+
+def test_age_increment_keys_and_alignment(age_tables):
+    out = leakage.age_increment(*age_tables, "Dementia_vs_Normal", "logreg", search=False,
+                                n_boot=100)  # fmt: skip
+    assert out["n_test"] == 30
+    assert out["age_only"]["auc"]["estimate"] > 0.9
+    assert out["eeg"]["auc"]["estimate"] < 0.8
+    assert abs(out["eeg_age_minus_age"]["estimate"]) < 0.2
+    assert {"estimate", "ci_low", "ci_high"} <= out["eeg_minus_age"].keys()
+    assert 0 <= out["eeg_age"]["accuracy"] <= 1
+
+
+def test_age_increment_exclude(age_tables):
+    out = leakage.age_increment(*age_tables, "Dementia_vs_Normal", "logreg", search=False,
+                                n_boot=50, exclude={"s000", "s001"})  # fmt: skip
+    assert out["n_test"] == 28
+
+
+def test_age_increment_uses_fitted(age_tables):
+    train, test = age_tables
+    fitted = {
+        k: leakage.fit_for(train, "Dementia_vs_Normal", "logreg", search=False, age=a)
+        for k, a in (("eeg", False), ("eeg_age", True))
+    }
+
+    class NoFit:
+        name = "nofit"
+
+        def fit(self, *a, **k):
+            raise AssertionError("must not fit")
+
+    out = leakage.age_increment(train, test, "Dementia_vs_Normal", NoFit(), search=False,
+                                n_boot=50, fitted=fitted)  # fmt: skip
+    assert out["model"] == "nofit"
+
+
+def test_official_split_uses_fitted(split_tables):
+    train, test, overlap = split_tables
+    est = leakage.fit_for(train, "Dementia_vs_Normal", "logreg", search=False)
+    a = leakage.official_split(train, test, overlap, "Dementia_vs_Normal", "logreg",
+                               search=False, n_boot=50)  # fmt: skip
+    b = leakage.official_split(train, test, overlap, "Dementia_vs_Normal", "logreg",
+                               search=False, n_boot=50, fitted=est)  # fmt: skip
+    assert a["all"]["auc"] == b["all"]["auc"]
+
+
+def test_age_only_matches_age_probs(age_tables):
+    train, test = age_tables
+    out = leakage.age_only(train, test, "Dementia_vs_Normal", n_boot=50)
+    _, y, p = leakage.age_probs(train, test, "Dementia_vs_Normal")
+    assert out["auc"]["estimate"] == leakage._auc(y, p)
