@@ -147,3 +147,25 @@ def test_estimator_object_passes_through(split_tables):
     out = leakage.official_split(*split_tables, task="Dementia_vs_Normal", model=est,
                                  search=True, n_boot=50)  # fmt: skip
     assert out["model"] == "plainlr" and out["search"] is False
+
+
+def test_overlap_contrast_present(split_tables):
+    train, test, _ = split_tables
+    overlap = {f"s{r:03d}" for r in range(8)}  # 4 Normal + 4 Dementia
+    out = leakage.official_split(
+        train, test, overlap, task="Dementia_vs_Normal", model="logreg", search=False, n_boot=100
+    )
+    c = out["overlap_contrast"]
+    assert {"overlap_only", "no_overlap", "difference"} <= c.keys()
+    expected = c["overlap_only"]["estimate"] - c["no_overlap"]["estimate"]
+    assert abs(c["difference"]["estimate"] - expected) < 1e-12
+    assert c["overlap_only"]["estimate"] == out["overlap_only"]["auc"]["estimate"]
+
+
+def test_overlap_contrast_single_class_not_estimable(split_tables):
+    train, test, _ = split_tables
+    out = leakage.official_split(
+        train, test, {"s001", "s003"}, task="Dementia_vs_Normal", model="logreg", search=False,
+        n_boot=50,
+    )  # fmt: skip
+    assert "not_estimable" in out["overlap_contrast"]

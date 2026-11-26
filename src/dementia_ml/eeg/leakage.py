@@ -238,6 +238,8 @@ def official_split(
             "calibration": _calibration(yy, pp),
         }
 
+    out["overlap_contrast"] = overlap_contrast(y_rec, p_rec, is_ov, n_boot, seed)
+
     def fn(i):
         keep = i[~is_ov[i]]
         return _auc(y_rec[i], p_rec[i]), _auc(y_rec[keep], p_rec[keep])
@@ -249,6 +251,20 @@ def official_split(
     except ValueError:  # undefined when a subset has a single class
         out["inflation"] = None
     return out
+
+
+def overlap_contrast(y_rec, p_rec, is_ov, n_boot: int = 1000, seed: int = 0) -> dict:
+    """AUC on the overlapping recordings minus AUC on the others, independent bootstrap of
+    the two subsets (analysis plan v2, H1). Not estimable if a subset has one class."""
+    yo, po, yn, pn = y_rec[is_ov], p_rec[is_ov], y_rec[~is_ov], p_rec[~is_ov]
+    for name, yy in (("overlap_only", yo), ("no_overlap", yn)):
+        if len(np.unique(yy)) < 2:
+            return {"not_estimable": f"{name} has a single class"}
+    r = bootstrap.independent_diff_ci(
+        lambda i: _auc(yo[i], po[i]), len(yo), lambda i: _auc(yn[i], pn[i]), len(yn), n_boot, seed
+    )
+    return {"overlap_only": r["a"], "no_overlap": r["b"], "difference": r["difference"],
+            "n_boot_valid": r["n_boot_valid"]}  # fmt: skip
 
 
 def select_on_test(
