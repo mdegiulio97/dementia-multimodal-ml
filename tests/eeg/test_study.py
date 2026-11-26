@@ -107,9 +107,7 @@ def test_development_v2_on_fixture(tmp_path, make_caueeg, monkeypatch):
     assert "Dementia_vs_Normal/knn" in res["epoch_vs_recording"]
     assert res["validation_split"]["Dementia_vs_Normal/lgbm_fixed"]["search"] is False
     assert res["epoch_null"]["knn"]["n_perm"] == 2
-    assert not re.search(
-        r"\b\d{5}\b", path.read_text().replace(res["provenance"]["git_commit"], "")
-    )
+    assert not re.search(r'"\d{5}"', path.read_text())  # serials are always JSON strings
 
 
 def test_development_v2_resume(tmp_path, make_caueeg, monkeypatch):

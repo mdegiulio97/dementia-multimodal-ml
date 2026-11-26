@@ -1,0 +1,16 @@
+# Final evaluation of analysis plan v2 (docs/analysis_plan_eeg_leakage_v2.md, tag
+# eeg-leakage-plan-v2). Every model is fitted before the lockbox opens.
+tasks: [3class, MCI_vs_Normal, Dementia_vs_Normal]
+models:
+  logreg: {name: logreg, search: true}
+  lgbm: {name: lgbm, search: true}          # H1 model
+  lgbm_fixed: {name: lgbm, search: false}
+  knn: {name: knn}
+  eegnet: {name: eegnet, params: {sfreq: 100.0, max_epochs: 15, patience: 4, batch_size: 64}}
+official_models: [logreg, lgbm_fixed, lgbm, knn, eegnet]
+age_models: [logreg, lgbm_fixed, lgbm, knn]   # EEGNet receives no age
+transfer_models: [logreg, lgbm_fixed, lgbm, knn, eegnet]
+transfer_task: Dementia_vs_Normal
+n_boot: 1000
+seed: 0
+max_epochs: 60

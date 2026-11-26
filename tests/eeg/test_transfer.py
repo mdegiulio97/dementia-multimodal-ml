@@ -60,3 +60,10 @@ def test_transfer_home_test_and_eeg_age():
     out = transfer.transfer(_cohort(40, 0, "a"), _cohort(30, 1, "b"), features="eeg_age",
                             search=False, n_boot=50, home_test_df=_cohort(20, 2, "c"))  # fmt: skip
     assert out["features"] == "eeg_age" and out["home"]["estimate"] > 0.7
+
+
+def test_transfer_single_class_external_not_estimable():
+    ext = _cohort(30, 1, "b")
+    out = transfer.transfer(_cohort(40, 0, "a"), ext[ext.label == "Dementia"], search=False,
+                            n_boot=20)  # fmt: skip
+    assert "not_estimable" in out and out["fails"] is None

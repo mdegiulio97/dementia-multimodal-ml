@@ -285,35 +285,40 @@ def overlap_contrast(y_rec, p_rec, is_ov, n_boot: int = 1000, seed: int = 0) -> 
             "n_boot_valid": r["n_boot_valid"]}  # fmt: skip
 
 
-def select_on_test(
-    train_df: pd.DataFrame, val_df: pd.DataFrame, test_df: pd.DataFrame, task: str,
-    seed: int = 0, n_boot: int = 1000,
-) -> dict:  # fmt: skip
-    """Among all models and grid points (fitted on train), the test AUC of the candidate
-    chosen by test AUC versus the one chosen by validation AUC."""
+def select_candidates(train_df: pd.DataFrame, task: str, seed: int = 0) -> list[dict]:
+    """Every model and grid point of the search, fitted on the training recordings."""
     dtr, ytr = _subset(train_df, task)
-    dva, yva = _subset(val_df, task)
-    dte, yte = _subset(test_df, task)
-    binary = _is_binary(ytr)
-    Xtr, Xva, Xte = _X(dtr), _X(dva), _X(dte)
-    cands = []
+    Xtr = _X(dtr)
+    out = []
     for model in ("logreg", "lgbm"):
         base = nested.make_search(model, seed)
         grid = base.param_grid
         for values in itertools.product(*grid.values()):
             params = dict(zip(grid.keys(), values, strict=True))
             est = clone(base.estimator).set_params(**params).fit(Xtr, ytr)
-            _, yv, pv = _by_recording(dva, yva, _proba(est, Xva, binary))
-            _, yt, pt = _by_recording(dte, yte, _proba(est, Xte, binary))
-            cands.append(
-                {
-                    "model": model,
-                    "params": params,
-                    "val": _auc(yv, pv),
-                    "test": _auc(yt, pt),
-                    "pt": pt,
-                }
-            )
+            out.append({"model": model, "params": params, "est": est})
+    return out
+
+
+def select_on_test(
+    train_df: pd.DataFrame, val_df: pd.DataFrame, test_df: pd.DataFrame, task: str,
+    seed: int = 0, n_boot: int = 1000, candidates: list[dict] | None = None,
+) -> dict:  # fmt: skip
+    """Among all models and grid points (fitted on train), the test AUC of the candidate
+    chosen by test AUC versus the one chosen by validation AUC. ``candidates`` from
+    ``select_candidates`` skips the fitting."""
+    if candidates is None:
+        candidates = select_candidates(train_df, task, seed)
+    dva, yva = _subset(val_df, task)
+    dte, yte = _subset(test_df, task)
+    binary = TASKS[task][1] is not None
+    Xva, Xte = _X(dva), _X(dte)
+    cands = []
+    for c in candidates:
+        _, yv, pv = _by_recording(dva, yva, _proba(c["est"], Xva, binary))
+        _, yt, pt = _by_recording(dte, yte, _proba(c["est"], Xte, binary))
+        cands.append({"model": c["model"], "params": c["params"], "val": _auc(yv, pv),
+                      "test": _auc(yt, pt), "pt": pt})  # fmt: skip
     by_test = max(cands, key=lambda c: c["test"])
     by_val = max(cands, key=lambda c: c["val"])
 
@@ -375,6 +380,9 @@ def age_increment(
     dte, yte = _subset(test_df, task)
     binary = TASKS[task][1] is not None
     recs, y, p_age = age_probs(train_df, test_df, task)
+    if len(np.unique(y)) < 2:
+        return {"task": task, "model": model_name(model), "search": uses_search(model, search),
+                "n_test": int(len(y)), "not_estimable": "test recordings of a single class"}  # fmt: skip
     probs = {"age_only": p_age}
     for key, age in (("eeg", False), ("eeg_age", True)):
         est = fitted.get(key)

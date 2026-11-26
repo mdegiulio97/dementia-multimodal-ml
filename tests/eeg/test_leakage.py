@@ -229,3 +229,11 @@ def test_age_only_matches_age_probs(age_tables):
     out = leakage.age_only(train, test, "Dementia_vs_Normal", n_boot=50)
     _, y, p = leakage.age_probs(train, test, "Dementia_vs_Normal")
     assert out["auc"]["estimate"] == leakage._auc(y, p)
+
+
+def test_age_increment_single_class_not_estimable(age_tables):
+    train, test = age_tables
+    one = test[test.label == "Dementia"]
+    out = leakage.age_increment(train, one, "Dementia_vs_Normal", "logreg", search=False,
+                                n_boot=20)  # fmt: skip
+    assert "not_estimable" in out and out["n_test"] == one.recording.nunique()
