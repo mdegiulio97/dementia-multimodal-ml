@@ -80,8 +80,9 @@ def transfer(
     head = {"task": task, "model": name, "features": features, "search": used_search,
             "n_train": int(leakage._subset(train_df, task)[0].recording.nunique()),
             "n_external": int(len(ye)), "class_counts_external": leakage._counts(d_ext)}  # fmt: skip
-    if len(np.unique(ye)) < 2 or len(np.unique(yh)) < 2:
-        return {**head, "not_estimable": "home or external recordings of a single class",
+    k = len(leakage.TASKS[task][0])
+    if not (leakage._all_classes(ye, k) and leakage._all_classes(yh, k)):
+        return {**head, "not_estimable": "home or external recordings lack a class",
                 "fails": None}  # fmt: skip
     ext = _scored(ye, pe, n_boot, seed)
     drop = bootstrap.independent_diff_ci(

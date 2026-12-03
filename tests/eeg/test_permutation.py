@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from dementia_ml.eeg import permutation
+from dementia_ml.eeg import leakage, permutation
 
 
 def _pair(n=30, n_ep=8, dims=10, fingerprint=1.0, seed=0):
@@ -76,3 +76,25 @@ def test_epoch_null_recording_fingerprint():
     out = permutation.epoch_null(a, "Dementia_vs_Normal", "knn", n_perm=5)
     assert out["epoch_auc"]["median"] > out["recording_auc"]["median"] + 0.1
     assert 0 <= out["share_inflation_positive"] <= 1 and "observed_inflation" in out
+
+
+def test_known_identity_null_keeps_the_task_population(monkeypatch):
+    from dementia_ml.eeg import repeat
+
+    a, b = _pair(n=30)
+    for t in (a, b):  # five people of a third class that the task leaves out
+        t.loc[t.person.isin([f"{p:03d}" for p in range(5)]), "label"] = "FTD"
+    seen = []
+    real = repeat.seen_unseen
+
+    def spy(x, y, task, *args, **kw):
+        sub = x[x.label.isin(leakage.TASKS[task][0])]
+        seen.append((frozenset(sub.person), sub.groupby("person").label.first().value_counts()
+                     .to_dict()))  # fmt: skip
+        return real(x, y, task, *args, **kw)
+
+    monkeypatch.setattr(repeat, "seen_unseen", spy)
+    permutation.known_identity_null(a, b, "Dementia_vs_Normal", "logreg", n_perm=3,
+                                    search=False)  # fmt: skip
+    assert len({p for p, _ in seen}) == 1  # same people in every permutation
+    assert all(c == seen[0][1] for _, c in seen)  # same class counts

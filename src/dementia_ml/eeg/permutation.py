@@ -50,7 +50,11 @@ def known_identity_null(
     a: pd.DataFrame, b: pd.DataFrame, task: str, model, n_perm: int, seed: int = 0,
     search: bool = True, n_splits: int = 5,
 ) -> dict:  # fmt: skip
-    """d_p = AUC on seen people - AUC on unseen people under person-level random labels."""
+    """d_p = AUC on seen people - AUC on unseen people under person-level random labels.
+    Labels are permuted only among the people of the task's classes (e.g. AD and CN, not
+    FTD), so every permutation analyses the same people as the real analysis."""
+    classes = leakage.TASKS[task][0]
+    a, b = a[a.label.isin(classes)], b[b.label.isin(classes)]
 
     def d_of(x, y_):
         y, seen, unseen, _ = repeat.seen_unseen(x, y_, task, model, seed, search, n_splits)

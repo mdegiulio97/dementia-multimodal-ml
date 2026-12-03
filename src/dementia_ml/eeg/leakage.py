@@ -139,6 +139,11 @@ def _cv_safe(d, y, model, seed, search, n_splits=5, age=False) -> np.ndarray:
     return prob
 
 
+def _all_classes(y, n_classes: int) -> bool:
+    """Every class of the task is present (AUC is undefined otherwise; plan v2, 6)."""
+    return len(np.unique(y)) >= n_classes
+
+
 def _is_binary(y) -> bool:
     return len(np.unique(y)) == 2
 
@@ -245,7 +250,7 @@ def official_split(
            "n_test": {k: int(m.sum()) for k, m in sets.items()}}  # fmt: skip
     for name, m in sets.items():
         yy, pp = y_rec[m], p_rec[m]
-        if len(np.unique(yy)) < 2:  # metrics undefined on a single-class subset
+        if not _all_classes(yy, len(TASKS[task][0])):  # metrics undefined on this subset
             out[name] = {"auc": None, "accuracy": None, "balanced_accuracy": None,
                          "calibration": None}  # fmt: skip
             continue
@@ -273,11 +278,12 @@ def official_split(
 
 def overlap_contrast(y_rec, p_rec, is_ov, n_boot: int = 1000, seed: int = 0) -> dict:
     """AUC on the overlapping recordings minus AUC on the others, independent bootstrap of
-    the two subsets (analysis plan v2, H1). Not estimable if a subset has one class."""
+    the two subsets (analysis plan v2, H1). Not estimable if a subset lacks a class."""
     yo, po, yn, pn = y_rec[is_ov], p_rec[is_ov], y_rec[~is_ov], p_rec[~is_ov]
+    n_classes = p_rec.shape[1] if p_rec.ndim == 2 else 2
     for name, yy in (("overlap_only", yo), ("no_overlap", yn)):
-        if len(np.unique(yy)) < 2:
-            return {"not_estimable": f"{name} has a single class"}
+        if not _all_classes(yy, n_classes):
+            return {"not_estimable": f"{name} lacks a class of the task"}
     r = bootstrap.independent_diff_ci(
         lambda i: _auc(yo[i], po[i]), len(yo), lambda i: _auc(yn[i], pn[i]), len(yn), n_boot, seed
     )
@@ -380,9 +386,9 @@ def age_increment(
     dte, yte = _subset(test_df, task)
     binary = TASKS[task][1] is not None
     recs, y, p_age = age_probs(train_df, test_df, task)
-    if len(np.unique(y)) < 2:
+    if not _all_classes(y, len(TASKS[task][0])):
         return {"task": task, "model": model_name(model), "search": uses_search(model, search),
-                "n_test": int(len(y)), "not_estimable": "test recordings of a single class"}  # fmt: skip
+                "n_test": int(len(y)), "not_estimable": "test recordings lack a class"}  # fmt: skip
     probs = {"age_only": p_age}
     for key, age in (("eeg", False), ("eeg_age", True)):
         est = fitted.get(key)

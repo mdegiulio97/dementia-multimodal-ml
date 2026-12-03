@@ -67,3 +67,27 @@ def test_transfer_single_class_external_not_estimable():
     out = transfer.transfer(_cohort(40, 0, "a"), ext[ext.label == "Dementia"], search=False,
                             n_boot=20)  # fmt: skip
     assert "not_estimable" in out and out["fails"] is None
+
+
+def _table3(n_rec=30, n_ep=6, seed=0, prefix="c"):
+    """Three-class epoch table (Normal, MCI, Dementia cycling) with a weak label signal."""
+    rng = np.random.default_rng(seed)
+    classes = ["Normal", "MCI", "Dementia"]
+    rows = []
+    for r in range(n_rec):
+        k = r % 3
+        for _ in range(n_ep):
+            f = rng.normal(0, 1, 5)
+            f[0] += k
+            rows.append({"recording": f"{prefix}{r:03d}", "person": f"{prefix}{r:03d}",
+                         "label": classes[k], "age": 60.0 + 5 * k + rng.normal(0, 3),
+                         **{f"x{i}": v for i, v in enumerate(f)}})  # fmt: skip
+    return pd.DataFrame(rows)
+
+
+def test_transfer_3class_external_missing_a_class_is_not_estimable():
+    train = _table3(60, seed=1, prefix="t")
+    ext = _table3(30, seed=2, prefix="e")
+    ext = ext[ext.label != "MCI"]
+    out = transfer.transfer(train, ext, "3class", "logreg", "eeg", search=False, n_boot=20)
+    assert "not_estimable" in out and out["fails"] is None
