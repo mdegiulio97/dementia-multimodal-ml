@@ -89,3 +89,13 @@ def test_eegnet_receives_no_age():
     _, meta = _window_tables()
     with pytest.raises(ValueError, match="EEGNet receives no age"):
         leakage._X(meta, age=True)
+
+
+def test_eegnet_to_cpu_still_predicts():
+    store, (tr, te) = deep.stack([_window_tables(seed=0), _window_tables(seed=1)])
+    est = deep.EEGNetClassifier(store, max_epochs=1, patience=1, batch_size=16)
+    est.fit(tr[["win"]].to_numpy(), tr.label.to_numpy())
+    est.to_cpu()
+    assert est.device == "cpu"
+    assert next(est.model_.parameters()).device.type == "cpu"
+    assert est.predict_proba(te[["win"]].to_numpy()).shape == (len(te), 2)

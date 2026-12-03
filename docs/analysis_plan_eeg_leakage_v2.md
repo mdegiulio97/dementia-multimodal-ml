@@ -81,7 +81,7 @@ model on the capacity axis (EEGNet with EEG only). Drop = home − external, ind
 **H1 (confirmatory, locked set).** On the CAUEEG standard test, AUC on the 28 overlapping
 recordings minus AUC on the 90 no-overlap recordings, independent bootstrap of the two subsets.
 Model: LightGBM searched. `3class` macro AUC primary; `MCI_vs_Normal` and `Dementia_vs_Normal`
-secondary. A subset with one class for a task is reported as "not estimable" for that task. With 28
+secondary. A subset that lacks any class of a task (one class for a binary task, fewer than three for the three-class task) is reported as "not estimable" for that task. With 28
 recordings the CI will be wide; stated, not corrected. Reported next to it, as context: the same
 contrast for every other model on the capacity axis, version 1 P2 (all − no-overlap, paired) and,
 **as a case-mix control, the same contrast for the age-only model**: overlapping recordings may
@@ -90,7 +90,7 @@ leakage.
 
 **H2 (confirmatory, open data, not yet run).** ds004504 → ds006036 known-identity design of version
 1 secondary 6, rerun under person-level random labels: each person gets a label drawn by permuting
-the person labels (class counts kept), the same label on both recordings. For permutation p,
+the person labels (class counts kept), the same label on both recordings. Only the persons of the task's classes (AD and CN) are permuted, so every permutation analyses the same people as the real analysis; FTD persons never enter it. For permutation p,
 d_p = AUC on seen people − AUC on unseen people. Reported per model: median and 2.5/97.5 percentiles
 of d_p, of the seen AUC and of the unseen AUC; the share of permutations with d_p > 0; the observed
 d with real labels and the share of d_p at least as large. H2 holds for LightGBM searched if
@@ -134,7 +134,15 @@ evaluation rehearsed on the validation split with the same code path → Michele
 the locked sets `caueeg_test` (standard, no-overlap and overlapping test recordings, reverse
 transfer) and `ds004504_external` (forward transfer) opened once each. Every model is fitted before
 the lockbox opens; after the opening only scoring runs. A crash after an opening is recorded as a
-deviation and decided with Michele; it is never followed by a silent rerun.
+deviation and decided with Michele; it is never followed by a silent rerun In the rehearsal, ds004504 as the external test of a CAUEEG model stays locked: the forward
+transfer is scored on a stand-in, ds004504 with labels permuted between persons (fixed seed), and
+reported as development data, not as a result; the reverse transfer (ds004504 → CAUEEG validation)
+is development data. Before the test run fits anything, the lockbox is checked (tag present, neither
+set opened) and a preflight on metadata checks what scoring depends on: ages present, identical
+feature columns in CAUEEG and ds004504, windows for every recording; the class counts of every
+scored subset are recorded. The lockbox is checked again right before opening. After the opening an
+error in one comparison is recorded in the output as an error and the other comparisons go on;
+fitted networks are moved to the CPU before the opening.
 
 ## 9. Reporting
 

@@ -26,10 +26,11 @@ def build_caueeg(
     all_photic_serials: int = 0,
     pause_s: float = 0.0,
     seed: int = 0,
+    n_test: int = 1,
 ) -> Path:
     """Write annotation.json, split files, event files and EDFs in the CAUEEG layout.
 
-    Splits per class: train = n_per_class - 2, validation = 1, test = 1. The no-overlap
+    Splits per class: train = n_per_class - n_test - 1, validation = 1, test = n_test. The no-overlap
     split drops the first 2 test serials (and the first validation serial).
     ``all_photic_serials`` recordings carry photic stimulation from start to end.
     ``pause_s`` > 0 mimics a paused recording: the EDF is continuous but event sample
@@ -52,8 +53,8 @@ def build_caueeg(
                 "symptom": [name.lower()],
             }
             rows.append(row)
-            part = "train_split" if i < n_per_class - 2 else (
-                "validation_split" if i == n_per_class - 2 else "test_split")  # fmt: skip
+            part = "train_split" if i < n_per_class - n_test - 1 else (
+                "validation_split" if i == n_per_class - n_test - 1 else "test_split")  # fmt: skip
             parts[part].append({**row, "class_name": name, "class_label": label})
             whole = k <= all_photic_serials
             on, off = (

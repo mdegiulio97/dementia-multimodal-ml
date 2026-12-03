@@ -291,6 +291,13 @@ class EEGNetClassifier(ClassifierMixin, BaseEstimator):
         self.model_.eval()
         return self
 
+    def to_cpu(self):
+        """Move the fitted network to the CPU, so that scoring after a lockbox opening does
+        not depend on the GPU staying available."""
+        self.model_.to("cpu")
+        self.device = "cpu"
+        return self
+
     def predict_proba(self, X):
         idx = np.asarray(X)[:, 0].astype(int)
         dev = _device(self.device)
