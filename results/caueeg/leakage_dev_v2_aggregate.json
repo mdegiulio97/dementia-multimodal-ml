@@ -1,0 +1,1394 @@
+{
+  "plan": "docs/analysis_plan_eeg_leakage_v2.md",
+  "epoch_vs_recording": {
+    "3class/knn": {
+      "task": "3class",
+      "model": "knn",
+      "classes": [
+        "Normal",
+        "MCI",
+        "Dementia"
+      ],
+      "n_recordings": 942,
+      "n_epochs": 54995,
+      "class_counts": {
+        "Dementia": 245,
+        "MCI": 332,
+        "Normal": 365
+      },
+      "search": false,
+      "auc": {
+        "leaky": {
+          "estimate": 0.9044281172855527,
+          "ci_low": 0.898227667356729,
+          "ci_high": 0.9117524524835504
+        },
+        "safe": {
+          "estimate": 0.735805150584615,
+          "ci_low": 0.7129680582504174,
+          "ci_high": 0.7616666917144
+        },
+        "inflation": {
+          "estimate": 0.16862296670093768,
+          "ci_low": 0.1455890244661376,
+          "ci_high": 0.19097927484819366
+        },
+        "n_boot_valid": 1000
+      },
+      "balanced_accuracy": {
+        "leaky": {
+          "estimate": 0.7549123017318043,
+          "ci_low": 0.7449364054810235,
+          "ci_high": 0.7667455533314488
+        },
+        "safe": {
+          "estimate": 0.521935659888646,
+          "ci_low": 0.49205930325132324,
+          "ci_high": 0.5512935791572334
+        },
+        "inflation": {
+          "estimate": 0.23297664184315836,
+          "ci_low": 0.20605547924316614,
+          "ci_high": 0.2621193311020988
+        },
+        "n_boot_valid": 1000
+      }
+    },
+    "3class/eegnet": {
+      "task": "3class",
+      "model": "eegnet",
+      "classes": [
+        "Normal",
+        "MCI",
+        "Dementia"
+      ],
+      "n_recordings": 942,
+      "n_epochs": 54995,
+      "class_counts": {
+        "Dementia": 245,
+        "MCI": 332,
+        "Normal": 365
+      },
+      "search": false,
+      "auc": {
+        "leaky": {
+          "estimate": 0.7623950750632167,
+          "ci_low": 0.7454303784253008,
+          "ci_high": 0.7787491562172845
+        },
+        "safe": {
+          "estimate": 0.7469271228197565,
+          "ci_low": 0.7254390304136233,
+          "ci_high": 0.7704176075171396
+        },
+        "inflation": {
+          "estimate": 0.015467952243460203,
+          "ci_low": 0.0020108996320242424,
+          "ci_high": 0.02845407075181728
+        },
+        "n_boot_valid": 1000
+      },
+      "balanced_accuracy": {
+        "leaky": {
+          "estimate": 0.582575237319641,
+          "ci_low": 0.5623695119420581,
+          "ci_high": 0.6021539300772476
+        },
+        "safe": {
+          "estimate": 0.5678669949577454,
+          "ci_low": 0.5400663619558638,
+          "ci_high": 0.5970152311270457
+        },
+        "inflation": {
+          "estimate": 0.014708242361895607,
+          "ci_low": -0.005630621729765546,
+          "ci_high": 0.035771289027567314
+        },
+        "n_boot_valid": 1000
+      }
+    },
+    "MCI_vs_Normal/knn": {
+      "task": "MCI_vs_Normal",
+      "model": "knn",
+      "classes": [
+        "Normal",
+        "MCI"
+      ],
+      "n_recordings": 697,
+      "n_epochs": 40607,
+      "class_counts": {
+        "MCI": 332,
+        "Normal": 365
+      },
+      "search": false,
+      "auc": {
+        "leaky": {
+          "estimate": 0.8996511339585058,
+          "ci_low": 0.8902430284288062,
+          "ci_high": 0.908456918070824
+        },
+        "safe": {
+          "estimate": 0.7172677009407493,
+          "ci_low": 0.6800531652175611,
+          "ci_high": 0.7586705621823672
+        },
+        "inflation": {
+          "estimate": 0.1823834330177565,
+          "ci_low": 0.14522098752595258,
+          "ci_high": 0.21582621212836342
+        },
+        "n_boot_valid": 1000
+      },
+      "balanced_accuracy": {
+        "leaky": {
+          "estimate": 0.8216757235400354,
+          "ci_low": 0.8114944776777916,
+          "ci_high": 0.8316231939667773
+        },
+        "safe": {
+          "estimate": 0.639730153490675,
+          "ci_low": 0.6077851689868992,
+          "ci_high": 0.6745563447960284
+        },
+        "inflation": {
+          "estimate": 0.1819455700493604,
+          "ci_low": 0.1499806385838874,
+          "ci_high": 0.21269100369946178
+        },
+        "n_boot_valid": 1000
+      }
+    },
+    "Dementia_vs_Normal/knn": {
+      "task": "Dementia_vs_Normal",
+      "model": "knn",
+      "classes": [
+        "Normal",
+        "Dementia"
+      ],
+      "n_recordings": 610,
+      "n_epochs": 35820,
+      "class_counts": {
+        "Dementia": 245,
+        "Normal": 365
+      },
+      "search": false,
+      "auc": {
+        "leaky": {
+          "estimate": 0.9484229926140184,
+          "ci_low": 0.9409879740548907,
+          "ci_high": 0.955682842096858
+        },
+        "safe": {
+          "estimate": 0.8714285714285714,
+          "ci_low": 0.8417966878518386,
+          "ci_high": 0.8982871844187011
+        },
+        "inflation": {
+          "estimate": 0.07699442118544697,
+          "ci_low": 0.05288414691132691,
+          "ci_high": 0.10356215506681636
+        },
+        "n_boot_valid": 1000
+      },
+      "balanced_accuracy": {
+        "leaky": {
+          "estimate": 0.8821223577816651,
+          "ci_low": 0.8706747317375655,
+          "ci_high": 0.8937214219842058
+        },
+        "safe": {
+          "estimate": 0.7549343024881185,
+          "ci_low": 0.7226967244655399,
+          "ci_high": 0.7857147464117633
+        },
+        "inflation": {
+          "estimate": 0.1271880552935466,
+          "ci_low": 0.10027324524432096,
+          "ci_high": 0.15368076039188103
+        },
+        "n_boot_valid": 1000
+      }
+    }
+  },
+  "validation_split": {
+    "3class/lgbm_fixed": {
+      "note": "development data",
+      "task": "3class",
+      "model": "lgbm",
+      "classes": [
+        "Normal",
+        "MCI",
+        "Dementia"
+      ],
+      "n_recordings": 942,
+      "n_epochs": 54995,
+      "class_counts": {
+        "Dementia": 245,
+        "MCI": 332,
+        "Normal": 365
+      },
+      "search": false,
+      "age": false,
+      "n_test": {
+        "all": 118,
+        "no_overlap": 81,
+        "overlap_only": 37
+      },
+      "all": {
+        "auc": {
+          "estimate": 0.709397725759282,
+          "ci_low": 0.6442141435004175,
+          "ci_high": 0.7798117061421264
+        },
+        "accuracy": 0.5254237288135594,
+        "balanced_accuracy": 0.5098688750862664,
+        "calibration": {
+          "brier": 0.5731197689625078
+        }
+      },
+      "no_overlap": {
+        "auc": {
+          "estimate": 0.6925666526081712,
+          "ci_low": 0.6071786302132283,
+          "ci_high": 0.7764976933879228
+        },
+        "accuracy": 0.5432098765432098,
+        "balanced_accuracy": 0.5283429161138139,
+        "calibration": {
+          "brier": 0.5812441955885563
+        }
+      },
+      "overlap_only": {
+        "auc": {
+          "estimate": 0.7453515566559045,
+          "ci_low": 0.6458871494884426,
+          "ci_high": 0.8432170783030559
+        },
+        "accuracy": 0.4864864864864865,
+        "balanced_accuracy": 0.5021645021645021,
+        "calibration": {
+          "brier": 0.5553338620244012
+        }
+      },
+      "overlap_contrast": {
+        "overlap_only": {
+          "estimate": 0.7453515566559045,
+          "ci_low": 0.648370296857139,
+          "ci_high": 0.8476207875566996
+        },
+        "no_overlap": {
+          "estimate": 0.6925666526081712,
+          "ci_low": 0.6109254790917865,
+          "ci_high": 0.7779850861326615
+        },
+        "difference": {
+          "estimate": 0.05278490404773328,
+          "ci_low": -0.07175209570888569,
+          "ci_high": 0.187176092086039
+        },
+        "n_boot_valid": 1000
+      },
+      "inflation": {
+        "estimate": 0.016831073151110765,
+        "ci_low": -0.03436313505217666,
+        "ci_high": 0.06174349966972328
+      }
+    },
+    "3class/knn": {
+      "note": "development data",
+      "task": "3class",
+      "model": "knn",
+      "classes": [
+        "Normal",
+        "MCI",
+        "Dementia"
+      ],
+      "n_recordings": 942,
+      "n_epochs": 54995,
+      "class_counts": {
+        "Dementia": 245,
+        "MCI": 332,
+        "Normal": 365
+      },
+      "search": false,
+      "age": false,
+      "n_test": {
+        "all": 118,
+        "no_overlap": 81,
+        "overlap_only": 37
+      },
+      "all": {
+        "auc": {
+          "estimate": 0.7024564045159011,
+          "ci_low": 0.6300228213092989,
+          "ci_high": 0.770594310330314
+        },
+        "accuracy": 0.5084745762711864,
+        "balanced_accuracy": 0.4928916494133886,
+        "calibration": {
+          "brier": 0.5769066024379669
+        }
+      },
+      "no_overlap": {
+        "auc": {
+          "estimate": 0.6419203471762063,
+          "ci_low": 0.5467826830677777,
+          "ci_high": 0.7288888551994531
+        },
+        "accuracy": 0.43209876543209874,
+        "balanced_accuracy": 0.4105852867462774,
+        "calibration": {
+          "brier": 0.6137257273379296
+        }
+      },
+      "overlap_only": {
+        "auc": {
+          "estimate": 0.8217859917859918,
+          "ci_low": 0.7247952532663264,
+          "ci_high": 0.9156442914910657
+        },
+        "accuracy": 0.6756756756756757,
+        "balanced_accuracy": 0.6818181818181818,
+        "calibration": {
+          "brier": 0.4963025722515616
+        }
+      },
+      "overlap_contrast": {
+        "overlap_only": {
+          "estimate": 0.8217859917859918,
+          "ci_low": 0.7208195646945647,
+          "ci_high": 0.9144311787749287
+        },
+        "no_overlap": {
+          "estimate": 0.6419203471762063,
+          "ci_low": 0.5479626690255528,
+          "ci_high": 0.7258548237776457
+        },
+        "difference": {
+          "estimate": 0.1798656446097855,
+          "ci_low": 0.05270931228801414,
+          "ci_high": 0.3141934532366774
+        },
+        "n_boot_valid": 1000
+      },
+      "inflation": {
+        "estimate": 0.060536057339694804,
+        "ci_low": 0.007968104079505168,
+        "ci_high": 0.11259725351691471
+      }
+    },
+    "3class/eegnet": {
+      "note": "development data",
+      "task": "3class",
+      "model": "eegnet",
+      "classes": [
+        "Normal",
+        "MCI",
+        "Dementia"
+      ],
+      "n_recordings": 942,
+      "n_epochs": 54995,
+      "class_counts": {
+        "Dementia": 245,
+        "MCI": 332,
+        "Normal": 365
+      },
+      "search": false,
+      "age": false,
+      "n_test": {
+        "all": 118,
+        "no_overlap": 81,
+        "overlap_only": 37
+      },
+      "all": {
+        "auc": {
+          "estimate": 0.7108254551618396,
+          "ci_low": 0.6441062247491182,
+          "ci_high": 0.7803006849281804
+        },
+        "accuracy": 0.5254237288135594,
+        "balanced_accuracy": 0.5200828157349896,
+        "calibration": {
+          "brier": 0.5650161546842065
+        }
+      },
+      "no_overlap": {
+        "auc": {
+          "estimate": 0.6768944765908809,
+          "ci_low": 0.5867921314681191,
+          "ci_high": 0.7610823400840909
+        },
+        "accuracy": 0.49382716049382713,
+        "balanced_accuracy": 0.4863629662391273,
+        "calibration": {
+          "brier": 0.5890113569954013
+        }
+      },
+      "overlap_only": {
+        "auc": {
+          "estimate": 0.7756831574222879,
+          "ci_low": 0.6801694355182029,
+          "ci_high": 0.8679034391534391
+        },
+        "accuracy": 0.5945945945945946,
+        "balanced_accuracy": 0.6064213564213564,
+        "calibration": {
+          "brier": 0.5124861171921314
+        }
+      },
+      "overlap_contrast": {
+        "overlap_only": {
+          "estimate": 0.7756831574222879,
+          "ci_low": 0.6725983661806029,
+          "ci_high": 0.8725412319137632
+        },
+        "no_overlap": {
+          "estimate": 0.6768944765908809,
+          "ci_low": 0.5883404948663333,
+          "ci_high": 0.7698686776693598
+        },
+        "difference": {
+          "estimate": 0.09878868083140702,
+          "ci_low": -0.03226169779897391,
+          "ci_high": 0.23262781901151472
+        },
+        "n_boot_valid": 1000
+      },
+      "inflation": {
+        "estimate": 0.033930978570958725,
+        "ci_low": -0.004998707436233804,
+        "ci_high": 0.07755925540089906
+      }
+    },
+    "MCI_vs_Normal/lgbm_fixed": {
+      "note": "development data",
+      "task": "MCI_vs_Normal",
+      "model": "lgbm",
+      "classes": [
+        "Normal",
+        "MCI"
+      ],
+      "n_recordings": 697,
+      "n_epochs": 40607,
+      "class_counts": {
+        "MCI": 332,
+        "Normal": 365
+      },
+      "search": false,
+      "age": false,
+      "n_test": {
+        "all": 88,
+        "no_overlap": 62,
+        "overlap_only": 26
+      },
+      "all": {
+        "auc": {
+          "estimate": 0.6697722567287785,
+          "ci_low": 0.5520118908908306,
+          "ci_high": 0.7852809771681951
+        },
+        "accuracy": 0.625,
+        "balanced_accuracy": 0.620600414078675,
+        "calibration": {
+          "brier": 0.23251686885092415,
+          "intercept": -0.04979837740858545,
+          "slope": 0.8335870727812186
+        }
+      },
+      "no_overlap": {
+        "auc": {
+          "estimate": 0.5829831932773109,
+          "ci_low": 0.43362295032553655,
+          "ci_high": 0.7270929589054064
+        },
+        "accuracy": 0.5483870967741935,
+        "balanced_accuracy": 0.5409663865546219,
+        "calibration": {
+          "brier": 0.2571981088051758,
+          "intercept": -0.18822010747977913,
+          "slope": 0.2907590469032083
+        }
+      },
+      "overlap_only": {
+        "auc": {
+          "estimate": 0.8690476190476191,
+          "ci_low": 0.6963616071428572,
+          "ci_high": 0.9882879273504273
+        },
+        "accuracy": 0.8076923076923077,
+        "balanced_accuracy": 0.8214285714285714,
+        "calibration": {
+          "brier": 0.17366160434463188,
+          "intercept": 1.193584054347982,
+          "slope": 3.6182366547407026
+        }
+      },
+      "overlap_contrast": {
+        "overlap_only": {
+          "estimate": 0.8690476190476191,
+          "ci_low": 0.6862745098039216,
+          "ci_high": 0.9880952380952381
+        },
+        "no_overlap": {
+          "estimate": 0.5829831932773109,
+          "ci_low": 0.44615987460815043,
+          "ci_high": 0.7184930276043683
+        },
+        "difference": {
+          "estimate": 0.2860644257703082,
+          "ci_low": 0.05204142262965791,
+          "ci_high": 0.481995143864756
+        },
+        "n_boot_valid": 1000
+      },
+      "inflation": {
+        "estimate": 0.08678906345146764,
+        "ci_low": 0.007728499819085473,
+        "ci_high": 0.16652172013139016
+      }
+    },
+    "MCI_vs_Normal/knn": {
+      "note": "development data",
+      "task": "MCI_vs_Normal",
+      "model": "knn",
+      "classes": [
+        "Normal",
+        "MCI"
+      ],
+      "n_recordings": 697,
+      "n_epochs": 40607,
+      "class_counts": {
+        "MCI": 332,
+        "Normal": 365
+      },
+      "search": false,
+      "age": false,
+      "n_test": {
+        "all": 88,
+        "no_overlap": 62,
+        "overlap_only": 26
+      },
+      "all": {
+        "auc": {
+          "estimate": 0.6265527950310559,
+          "ci_low": 0.510096635757791,
+          "ci_high": 0.7386523666901574
+        },
+        "accuracy": 0.5681818181818182,
+        "balanced_accuracy": 0.5641821946169772,
+        "calibration": {
+          "brier": 0.23524589449684097,
+          "intercept": -0.030196210333200198,
+          "slope": 0.7854689762124556
+        }
+      },
+      "no_overlap": {
+        "auc": {
+          "estimate": 0.5152310924369747,
+          "ci_low": 0.3724125417710945,
+          "ci_high": 0.6531309086134455
+        },
+        "accuracy": 0.4838709677419355,
+        "balanced_accuracy": 0.47584033613445376,
+        "calibration": {
+          "brier": 0.2617561590227489,
+          "intercept": -0.17906554420534537,
+          "slope": 0.21963315750996762
+        }
+      },
+      "overlap_only": {
+        "auc": {
+          "estimate": 0.8422619047619048,
+          "ci_low": 0.6729272043745729,
+          "ci_high": 0.975017361111111
+        },
+        "accuracy": 0.7692307692307693,
+        "balanced_accuracy": 0.7797619047619048,
+        "calibration": {
+          "brier": 0.1720291098581375,
+          "intercept": 0.7670349059537847,
+          "slope": 2.8857973674391797
+        }
+      },
+      "overlap_contrast": {
+        "overlap_only": {
+          "estimate": 0.8422619047619048,
+          "ci_low": 0.6567908653846154,
+          "ci_high": 0.9697104978354978
+        },
+        "no_overlap": {
+          "estimate": 0.5152310924369747,
+          "ci_low": 0.36108075172044096,
+          "ci_high": 0.6576231060606059
+        },
+        "difference": {
+          "estimate": 0.32703081232493003,
+          "ci_low": 0.10855670246766773,
+          "ci_high": 0.5361120034240238
+        },
+        "n_boot_valid": 1000
+      },
+      "inflation": {
+        "estimate": 0.11132170259408114,
+        "ci_low": 0.031047383892313343,
+        "ci_high": 0.19962697297649415
+      }
+    },
+    "MCI_vs_Normal/eegnet": {
+      "note": "development data",
+      "task": "MCI_vs_Normal",
+      "model": "eegnet",
+      "classes": [
+        "Normal",
+        "MCI"
+      ],
+      "n_recordings": 697,
+      "n_epochs": 40607,
+      "class_counts": {
+        "MCI": 332,
+        "Normal": 365
+      },
+      "search": false,
+      "age": false,
+      "n_test": {
+        "all": 88,
+        "no_overlap": 62,
+        "overlap_only": 26
+      },
+      "all": {
+        "auc": {
+          "estimate": 0.639751552795031,
+          "ci_low": 0.5184092262311201,
+          "ci_high": 0.7640117026418903
+        },
+        "accuracy": 0.5795454545454546,
+        "balanced_accuracy": 0.5709109730848861,
+        "calibration": {
+          "brier": 0.24268739647482968,
+          "intercept": 0.10924356843719181,
+          "slope": 0.6399257386861197
+        }
+      },
+      "no_overlap": {
+        "auc": {
+          "estimate": 0.5378151260504201,
+          "ci_low": 0.3907771298174442,
+          "ci_high": 0.6795052083333334
+        },
+        "accuracy": 0.4838709677419355,
+        "balanced_accuracy": 0.4632352941176471,
+        "calibration": {
+          "brier": 0.2684879864048258,
+          "intercept": -0.1653454871822808,
+          "slope": 0.08471719669721711
+        }
+      },
+      "overlap_only": {
+        "auc": {
+          "estimate": 0.9107142857142857,
+          "ci_low": 0.7812127976190476,
+          "ci_high": 1.0
+        },
+        "accuracy": 0.8076923076923077,
+        "balanced_accuracy": 0.8214285714285714,
+        "calibration": {
+          "brier": 0.18116291279560803,
+          "intercept": 1.6168819928611484,
+          "slope": 3.988928701649326
+        }
+      },
+      "overlap_contrast": {
+        "overlap_only": {
+          "estimate": 0.9107142857142857,
+          "ci_low": 0.7677783613445379,
+          "ci_high": 1.0
+        },
+        "no_overlap": {
+          "estimate": 0.5378151260504201,
+          "ci_low": 0.3907313865985265,
+          "ci_high": 0.692240967703696
+        },
+        "difference": {
+          "estimate": 0.37289915966386555,
+          "ci_low": 0.17501632304806622,
+          "ci_high": 0.5594389204545454
+        },
+        "n_boot_valid": 1000
+      },
+      "inflation": {
+        "estimate": 0.1019364267446109,
+        "ci_low": 0.03610598422904928,
+        "ci_high": 0.1722582533570842
+      }
+    },
+    "Dementia_vs_Normal/lgbm_fixed": {
+      "note": "development data",
+      "task": "Dementia_vs_Normal",
+      "model": "lgbm",
+      "classes": [
+        "Normal",
+        "Dementia"
+      ],
+      "n_recordings": 610,
+      "n_epochs": 35820,
+      "class_counts": {
+        "Dementia": 245,
+        "Normal": 365
+      },
+      "search": false,
+      "age": false,
+      "n_test": {
+        "all": 76,
+        "no_overlap": 53,
+        "overlap_only": 23
+      },
+      "all": {
+        "auc": {
+          "estimate": 0.8746376811594202,
+          "ci_low": 0.7850901534526855,
+          "ci_high": 0.9486574016592358
+        },
+        "accuracy": 0.8026315789473685,
+        "balanced_accuracy": 0.7847826086956522,
+        "calibration": {
+          "brier": 0.14406090114210818,
+          "intercept": 0.09144733349638848,
+          "slope": 1.4837751587100592
+        }
+      },
+      "no_overlap": {
+        "auc": {
+          "estimate": 0.8390092879256966,
+          "ci_low": 0.7246570632164672,
+          "ci_high": 0.943249276061776
+        },
+        "accuracy": 0.7735849056603774,
+        "balanced_accuracy": 0.7538699690402477,
+        "calibration": {
+          "brier": 0.1546228540718705,
+          "intercept": -0.301086626113297,
+          "slope": 1.2544923754898765
+        }
+      },
+      "overlap_only": {
+        "auc": {
+          "estimate": 0.9848484848484849,
+          "ci_low": 0.9365079365079365,
+          "ci_high": 1.0
+        },
+        "accuracy": 0.8695652173913043,
+        "balanced_accuracy": 0.8636363636363636,
+        "calibration": {
+          "brier": 0.1197224878691776,
+          "intercept": 3.9999822056536467,
+          "slope": 4.672729825299079
+        }
+      },
+      "overlap_contrast": {
+        "overlap_only": {
+          "estimate": 0.9848484848484849,
+          "ci_low": 0.9363906926406926,
+          "ci_high": 1.0
+        },
+        "no_overlap": {
+          "estimate": 0.8390092879256966,
+          "ci_low": 0.7105012531328322,
+          "ci_high": 0.946110681114551
+        },
+        "difference": {
+          "estimate": 0.14583919692278824,
+          "ci_low": 0.027413940731471628,
+          "ci_high": 0.2745301757066463
+        },
+        "n_boot_valid": 1000
+      },
+      "inflation": {
+        "estimate": 0.035628393233723576,
+        "ci_low": -0.017652447301384273,
+        "ci_high": 0.09659748804607175
+      }
+    },
+    "Dementia_vs_Normal/knn": {
+      "note": "development data",
+      "task": "Dementia_vs_Normal",
+      "model": "knn",
+      "classes": [
+        "Normal",
+        "Dementia"
+      ],
+      "n_recordings": 610,
+      "n_epochs": 35820,
+      "class_counts": {
+        "Dementia": 245,
+        "Normal": 365
+      },
+      "search": false,
+      "age": false,
+      "n_test": {
+        "all": 76,
+        "no_overlap": 53,
+        "overlap_only": 23
+      },
+      "all": {
+        "auc": {
+          "estimate": 0.8594202898550725,
+          "ci_low": 0.7611722718917113,
+          "ci_high": 0.9420864356405306
+        },
+        "accuracy": 0.8289473684210527,
+        "balanced_accuracy": 0.8065217391304347,
+        "calibration": {
+          "brier": 0.1511763057889341,
+          "intercept": 0.40671299039343667,
+          "slope": 1.4903332470953006
+        }
+      },
+      "no_overlap": {
+        "auc": {
+          "estimate": 0.7987616099071208,
+          "ci_low": 0.6700877192982456,
+          "ci_high": 0.9181847890671421
+        },
+        "accuracy": 0.7924528301886793,
+        "balanced_accuracy": 0.7569659442724458,
+        "calibration": {
+          "brier": 0.17013285008593682,
+          "intercept": 0.036774196049559144,
+          "slope": 1.1041703343953904
+        }
+      },
+      "overlap_only": {
+        "auc": {
+          "estimate": 0.9848484848484848,
+          "ci_low": 0.9307142857142858,
+          "ci_high": 1.0
+        },
+        "accuracy": 0.9130434782608695,
+        "balanced_accuracy": 0.9090909090909092,
+        "calibration": {
+          "brier": 0.10749383414801476,
+          "intercept": 4.111764017599817,
+          "slope": 5.401659951175527
+        }
+      },
+      "overlap_contrast": {
+        "overlap_only": {
+          "estimate": 0.9848484848484848,
+          "ci_low": 0.9318181818181819,
+          "ci_high": 1.0
+        },
+        "no_overlap": {
+          "estimate": 0.7987616099071208,
+          "ci_low": 0.6560479797979799,
+          "ci_high": 0.9175438596491228
+        },
+        "difference": {
+          "estimate": 0.186086874941364,
+          "ci_low": 0.054611344537815076,
+          "ci_high": 0.32946457821457803
+        },
+        "n_boot_valid": 1000
+      },
+      "inflation": {
+        "estimate": 0.06065867994795171,
+        "ci_low": 0.011514094916601889,
+        "ci_high": 0.12384539494454291
+      }
+    },
+    "Dementia_vs_Normal/eegnet": {
+      "note": "development data",
+      "task": "Dementia_vs_Normal",
+      "model": "eegnet",
+      "classes": [
+        "Normal",
+        "Dementia"
+      ],
+      "n_recordings": 610,
+      "n_epochs": 35820,
+      "class_counts": {
+        "Dementia": 245,
+        "Normal": 365
+      },
+      "search": false,
+      "age": false,
+      "n_test": {
+        "all": 76,
+        "no_overlap": 53,
+        "overlap_only": 23
+      },
+      "all": {
+        "auc": {
+          "estimate": 0.8789855072463769,
+          "ci_low": 0.7853084268937928,
+          "ci_high": 0.95631648057611
+        },
+        "accuracy": 0.8552631578947368,
+        "balanced_accuracy": 0.8514492753623188,
+        "calibration": {
+          "brier": 0.13282310161065194,
+          "intercept": -0.33361395023716456,
+          "slope": 1.227123834493917
+        }
+      },
+      "no_overlap": {
+        "auc": {
+          "estimate": 0.8622291021671826,
+          "ci_low": 0.7439259530791789,
+          "ci_high": 0.9540360501567398
+        },
+        "accuracy": 0.8113207547169812,
+        "balanced_accuracy": 0.8065015479876161,
+        "calibration": {
+          "brier": 0.14592380462658883,
+          "intercept": -0.5374467880405891,
+          "slope": 1.0071199404810462
+        }
+      },
+      "overlap_only": {
+        "auc": {
+          "estimate": 0.9166666666666666,
+          "ci_low": 0.7272727272727273,
+          "ci_high": 1.0
+        },
+        "accuracy": 0.9565217391304348,
+        "balanced_accuracy": 0.9545454545454546,
+        "calibration": {
+          "brier": 0.10263452509566696,
+          "intercept": 0.38040417111514624,
+          "slope": 2.216583828031469
+        }
+      },
+      "overlap_contrast": {
+        "overlap_only": {
+          "estimate": 0.9166666666666666,
+          "ci_low": 0.7142857142857143,
+          "ci_high": 1.0
+        },
+        "no_overlap": {
+          "estimate": 0.8622291021671826,
+          "ci_low": 0.7507539682539683,
+          "ci_high": 0.9551195390436876
+        },
+        "difference": {
+          "estimate": 0.054437564499484004,
+          "ci_low": -0.16957377658809542,
+          "ci_high": 0.2238947245564892
+        },
+        "n_boot_valid": 1000
+      },
+      "inflation": {
+        "estimate": 0.016756405079194292,
+        "ci_low": -0.04614179260719429,
+        "ci_high": 0.07335438228175274
+      }
+    }
+  },
+  "age_increment_validation": {
+    "3class/logreg": {
+      "note": "development data",
+      "task": "3class",
+      "model": "logreg",
+      "search": true,
+      "n_test": 118,
+      "age_only": {
+        "auc": {
+          "estimate": 0.720783458426479,
+          "ci_low": 0.6538890764313774,
+          "ci_high": 0.7872986778868175
+        },
+        "accuracy": 0.5423728813559322,
+        "balanced_accuracy": 0.5196687370600414
+      },
+      "eeg": {
+        "auc": {
+          "estimate": 0.6923747527580479,
+          "ci_low": 0.6237184407499484,
+          "ci_high": 0.765690355585398
+        },
+        "accuracy": 0.5254237288135594,
+        "balanced_accuracy": 0.5021394064872325
+      },
+      "eeg_age": {
+        "auc": {
+          "estimate": 0.7344286000464489,
+          "ci_low": 0.6697068985665028,
+          "ci_high": 0.802325825574381
+        },
+        "accuracy": 0.5508474576271186,
+        "balanced_accuracy": 0.5230503795721188
+      },
+      "eeg_minus_age": {
+        "estimate": -0.02840870566843101,
+        "ci_low": -0.11248184571003832,
+        "ci_high": 0.05356460396134749
+      },
+      "eeg_age_minus_age": {
+        "estimate": 0.013645141619969992,
+        "ci_low": -0.026338614806602635,
+        "ci_high": 0.05188627770731805
+      }
+    },
+    "3class/lgbm": {
+      "note": "development data",
+      "task": "3class",
+      "model": "lgbm",
+      "search": true,
+      "n_test": 118,
+      "age_only": {
+        "auc": {
+          "estimate": 0.720783458426479,
+          "ci_low": 0.6538890764313774,
+          "ci_high": 0.7872986778868175
+        },
+        "accuracy": 0.5423728813559322,
+        "balanced_accuracy": 0.5196687370600414
+      },
+      "eeg": {
+        "auc": {
+          "estimate": 0.7222981834251857,
+          "ci_low": 0.6567119141057339,
+          "ci_high": 0.7926064375537466
+        },
+        "accuracy": 0.5254237288135594,
+        "balanced_accuracy": 0.5105590062111801
+      },
+      "eeg_age": {
+        "auc": {
+          "estimate": 0.7500951957187656,
+          "ci_low": 0.6843396103006829,
+          "ci_high": 0.8121104129151416
+        },
+        "accuracy": 0.576271186440678,
+        "balanced_accuracy": 0.5659075224292616
+      },
+      "eeg_minus_age": {
+        "estimate": 0.0015147249987067513,
+        "ci_low": -0.08272343505480421,
+        "ci_high": 0.08023823715660283
+      },
+      "eeg_age_minus_age": {
+        "estimate": 0.029311737292286644,
+        "ci_low": -0.02077528081549532,
+        "ci_high": 0.07605400638599591
+      }
+    },
+    "MCI_vs_Normal/logreg": {
+      "note": "development data",
+      "task": "MCI_vs_Normal",
+      "model": "logreg",
+      "search": true,
+      "n_test": 88,
+      "age_only": {
+        "auc": {
+          "estimate": 0.7797619047619048,
+          "ci_low": 0.6837140512424421,
+          "ci_high": 0.8656418841575092
+        },
+        "accuracy": 0.6931818181818182,
+        "balanced_accuracy": 0.6961697722567288
+      },
+      "eeg": {
+        "auc": {
+          "estimate": 0.672360248447205,
+          "ci_low": 0.5570801033591731,
+          "ci_high": 0.7810050843386928
+        },
+        "accuracy": 0.6818181818181818,
+        "balanced_accuracy": 0.6770186335403727
+      },
+      "eeg_age": {
+        "auc": {
+          "estimate": 0.7748447204968943,
+          "ci_low": 0.6645086628401361,
+          "ci_high": 0.8640481512951673
+        },
+        "accuracy": 0.7159090909090909,
+        "balanced_accuracy": 0.7179089026915113
+      },
+      "eeg_minus_age": {
+        "estimate": -0.10740165631469978,
+        "ci_low": -0.2185010279605262,
+        "ci_high": -0.0023843297631996833
+      },
+      "eeg_age_minus_age": {
+        "estimate": -0.004917184265010421,
+        "ci_low": -0.04160646598610987,
+        "ci_high": 0.031008873929008512
+      }
+    },
+    "MCI_vs_Normal/lgbm": {
+      "note": "development data",
+      "task": "MCI_vs_Normal",
+      "model": "lgbm",
+      "search": true,
+      "n_test": 88,
+      "age_only": {
+        "auc": {
+          "estimate": 0.7797619047619048,
+          "ci_low": 0.6837140512424421,
+          "ci_high": 0.8656418841575092
+        },
+        "accuracy": 0.6931818181818182,
+        "balanced_accuracy": 0.6961697722567288
+      },
+      "eeg": {
+        "auc": {
+          "estimate": 0.6909937888198757,
+          "ci_low": 0.5757839707965566,
+          "ci_high": 0.8022016178266177
+        },
+        "accuracy": 0.6136363636363636,
+        "balanced_accuracy": 0.6086956521739131
+      },
+      "eeg_age": {
+        "auc": {
+          "estimate": 0.7541407867494824,
+          "ci_low": 0.6401601738537444,
+          "ci_high": 0.8479907038159674
+        },
+        "accuracy": 0.6818181818181818,
+        "balanced_accuracy": 0.6832298136645962
+      },
+      "eeg_minus_age": {
+        "estimate": -0.08876811594202905,
+        "ci_low": -0.19733279437013204,
+        "ci_high": 0.013231388991655333
+      },
+      "eeg_age_minus_age": {
+        "estimate": -0.025621118012422395,
+        "ci_low": -0.08206521739130421,
+        "ci_high": 0.026140411913733133
+      }
+    },
+    "Dementia_vs_Normal/logreg": {
+      "note": "development data",
+      "task": "Dementia_vs_Normal",
+      "model": "logreg",
+      "search": true,
+      "n_test": 76,
+      "age_only": {
+        "auc": {
+          "estimate": 0.8065217391304348,
+          "ci_low": 0.6976693548387097,
+          "ci_high": 0.8985663082437276
+        },
+        "accuracy": 0.7105263157894737,
+        "balanced_accuracy": 0.6971014492753623
+      },
+      "eeg": {
+        "auc": {
+          "estimate": 0.8420289855072465,
+          "ci_low": 0.739540157802808,
+          "ci_high": 0.9229028486394558
+        },
+        "accuracy": 0.7763157894736842,
+        "balanced_accuracy": 0.7572463768115942
+      },
+      "eeg_age": {
+        "auc": {
+          "estimate": 0.8731884057971014,
+          "ci_low": 0.7906352328500245,
+          "ci_high": 0.9386996102056929
+        },
+        "accuracy": 0.7894736842105263,
+        "balanced_accuracy": 0.791304347826087
+      },
+      "eeg_minus_age": {
+        "estimate": 0.035507246376811685,
+        "ci_low": -0.0934990615841664,
+        "ci_high": 0.16379786331876908
+      },
+      "eeg_age_minus_age": {
+        "estimate": 0.06666666666666665,
+        "ci_low": -0.0024045138888888784,
+        "ci_high": 0.13907932964852612
+      }
+    },
+    "Dementia_vs_Normal/lgbm": {
+      "note": "development data",
+      "task": "Dementia_vs_Normal",
+      "model": "lgbm",
+      "search": true,
+      "n_test": 76,
+      "age_only": {
+        "auc": {
+          "estimate": 0.8065217391304348,
+          "ci_low": 0.6976693548387097,
+          "ci_high": 0.8985663082437276
+        },
+        "accuracy": 0.7105263157894737,
+        "balanced_accuracy": 0.6971014492753623
+      },
+      "eeg": {
+        "auc": {
+          "estimate": 0.8956521739130435,
+          "ci_low": 0.8146129261363637,
+          "ci_high": 0.9609822272641331
+        },
+        "accuracy": 0.8157894736842105,
+        "balanced_accuracy": 0.7956521739130434
+      },
+      "eeg_age": {
+        "auc": {
+          "estimate": 0.8978260869565218,
+          "ci_low": 0.8227443376242464,
+          "ci_high": 0.9591543458781363
+        },
+        "accuracy": 0.8026315789473685,
+        "balanced_accuracy": 0.8079710144927537
+      },
+      "eeg_minus_age": {
+        "estimate": 0.08913043478260874,
+        "ci_low": -0.030843345065142264,
+        "ci_high": 0.20523327119309256
+      },
+      "eeg_age_minus_age": {
+        "estimate": 0.09130434782608698,
+        "ci_low": 0.03076155462184875,
+        "ci_high": 0.1642280490699581
+      }
+    }
+  },
+  "epoch_null": {
+    "logreg_fixed": {
+      "task": "3class",
+      "model": "logreg",
+      "search": false,
+      "n_perm": 20,
+      "epoch_auc": {
+        "median": 0.6004852345068397,
+        "p2_5": 0.5925896087454173,
+        "p97_5": 0.610809331948376
+      },
+      "recording_auc": {
+        "median": 0.486667012443073,
+        "p2_5": 0.4688663459188473,
+        "p97_5": 0.526056073332696
+      },
+      "inflation": {
+        "median": 0.11345947597441833,
+        "p2_5": 0.08366994066724388,
+        "p97_5": 0.12504559879451388
+      },
+      "share_inflation_positive": 1.0,
+      "observed_inflation": -0.00627396612224973
+    },
+    "lgbm_fixed": {
+      "task": "3class",
+      "model": "lgbm",
+      "search": false,
+      "n_perm": 20,
+      "epoch_auc": {
+        "median": 0.7381557312377056,
+        "p2_5": 0.7336725613409308,
+        "p97_5": 0.7433946636672348
+      },
+      "recording_auc": {
+        "median": 0.49270681542695904,
+        "p2_5": 0.4653803234975051,
+        "p97_5": 0.5246543012313583
+      },
+      "inflation": {
+        "median": 0.24181727686519508,
+        "p2_5": 0.21552466325204955,
+        "p97_5": 0.27223556851375696
+      },
+      "share_inflation_positive": 1.0,
+      "observed_inflation": 0.07815672029631837
+    },
+    "knn": {
+      "task": "3class",
+      "model": "knn",
+      "search": false,
+      "n_perm": 20,
+      "epoch_auc": {
+        "median": 0.8699815570180159,
+        "p2_5": 0.8668901881959888,
+        "p97_5": 0.8725283319643632
+      },
+      "recording_auc": {
+        "median": 0.500343057002588,
+        "p2_5": 0.4717445222853145,
+        "p97_5": 0.5273492452898325
+      },
+      "inflation": {
+        "median": 0.36904461481580997,
+        "p2_5": 0.3433528318170162,
+        "p97_5": 0.39601673956967703
+      },
+      "share_inflation_positive": 1.0,
+      "observed_inflation": 0.16862296670093768
+    }
+  },
+  "provenance": {
+    "dataset": "caueeg",
+    "dataset_version": "annotation.json sha256:6d53e7ee3d1f",
+    "config": {
+      "tasks": [
+        "3class",
+        "MCI_vs_Normal",
+        "Dementia_vs_Normal"
+      ],
+      "models": {
+        "logreg": {
+          "name": "logreg",
+          "search": true
+        },
+        "lgbm": {
+          "name": "lgbm",
+          "search": true
+        },
+        "logreg_fixed": {
+          "name": "logreg",
+          "search": false
+        },
+        "lgbm_fixed": {
+          "name": "lgbm",
+          "search": false
+        },
+        "knn": {
+          "name": "knn"
+        },
+        "eegnet": {
+          "name": "eegnet",
+          "params": {
+            "sfreq": 100.0,
+            "max_epochs": 15,
+            "patience": 4,
+            "batch_size": 64
+          }
+        }
+      },
+      "epoch_models": [
+        "knn",
+        "eegnet"
+      ],
+      "eegnet_tasks": [
+        "3class"
+      ],
+      "validation_models": [
+        "lgbm_fixed",
+        "knn",
+        "eegnet"
+      ],
+      "age_models": [
+        "logreg",
+        "lgbm"
+      ],
+      "null_models": [
+        "logreg_fixed",
+        "lgbm_fixed",
+        "knn"
+      ],
+      "null_task": "3class",
+      "n_perm": 20,
+      "n_boot": 1000,
+      "seed": 0,
+      "max_epochs": 60
+    },
+    "seed": 0,
+    "git_commit": "f5fc71cce1a3fc0dc35331a28b8ce56f1357c8a9",
+    "package_version": "0.11.0",
+    "created_utc": "2026-12-03T16:42:12+00:00"
+  }
+}
