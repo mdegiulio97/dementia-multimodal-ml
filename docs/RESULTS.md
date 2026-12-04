@@ -91,6 +91,67 @@ LightGBM it reports 0.93 where participant-level evaluation shows chance. The si
 matches the 9-17 points that the AHEPA benchmark attributes to this leakage
 (figure: `figures/open/eeg_leakage_demo.png`).
 
+## CAUEEG benchmark reappraisal (analysis plan v2)
+
+Data: CAUEEG (Kim, Youn & Paik 2023, doi:10.1016/j.neuroimage.2023.120054), official dementia
+split; OpenNeuro ds004504 and ds006036. Plan: `docs/analysis_plan_eeg_leakage_v2.md`, frozen by
+the tag `eeg-leakage-plan-v2` before any locked set was scored. The CAUEEG test set and ds004504
+as external set were opened once, on 04/12/2026, after a rehearsal on validation with ds004504
+labels permuted between persons (`results/caueeg/final_rehearsal_aggregate.json`). Files:
+`results/caueeg/final_aggregate.json` (test), `results/caueeg/leakage_dev_v2_aggregate.json`
+(development), `results/open/eeg_repeat_v2.json`. Figures: [FIGURES.md](FIGURES.md#caueeg-benchmark-reappraisal-analysis-plan-v2-real-data-aggregates-only).
+AUC with 95% bootstrap intervals.
+
+### Repeated persons
+
+| Comparison | Result | |
+|---|---|---|
+| CAUEEG test, MCI vs normal: seen − new persons | +0.17 to +0.24 (5 models; 4 exclude 0) | ✓ |
+| CAUEEG test, 3 classes: seen − new | 0.00 to +0.12 (3 of 5 exclude 0) | ✓ |
+| CAUEEG test, dementia vs normal: seen − new | +0.02 to +0.08 (ceiling, AUC ≈ 1) | ⚠ |
+| Inflation of the official test score | +0.01 to +0.06 | ⚠ |
+| Age-only overlap contrast (case-mix control) | −0.02 to −0.08, all include 0 | ✓ |
+| Window vs recording split (training CV, k-NN) | +0.08 to +0.18; EEGNet +0.015 | ✓ |
+| Window split with permuted labels (3 classes) | AUC 0.60–0.87 vs 0.49–0.50 by recording | ✓ |
+| ds004504 → ds006036 seen − new (65 persons) | +0.13 to +0.14 (3 models) | ✓ |
+| Same gap with labels permuted between persons | median 0.37–0.51; ≥ observed in 100/100 | ✓ |
+
+The age-only contrast shows no gap, so the EEG gap on seen persons is not explained by a
+different case mix among them.
+
+### Age
+
+CAUEEG test, new persons only (age alone: 0.81 MCI vs normal, 0.91 dementia vs normal, 0.76
+3 classes).
+
+| Task | EEG − age | EEG + age − age | |
+|---|---|---|---|
+| MCI vs normal | −0.06 to −0.08 (include 0) | −0.003 to +0.035 (logistic only excludes 0) | ⚠ |
+| Dementia vs normal | +0.05 to +0.07 (include 0) | +0.075 to +0.085 (all exclude 0) | ✓ |
+| 3 classes | +0.03 to +0.05 (include 0) | +0.06 to +0.07 (logistic, LightGBM exclude 0) | ✓ |
+
+### Cross-cohort transfer (dementia vs normal)
+
+| Direction | EEG | EEG + age | Age alone | |
+|---|---|---|---|---|
+| CAUEEG → ds004504 (65) | 0.83–0.89, drop 0.05–0.14 | 0.81–0.83, drop 0.15–0.17 | 0.44 | ✓ |
+| ds004504 → CAUEEG test, new persons (57) | 0.80–0.92, drop ≈ 0 | 0.87–0.92 | 0.09 | ✓ |
+
+The EEG signal transfers; age does not, because it relates to diagnosis in opposite directions
+in the two cohorts. With hyper-parameter search, age is a candidate feature that SelectKBest can
+drop: on ds004504 it is dropped and "EEG + age" equals "EEG".
+
+Selecting the model on the test set instead of validation gains 0.000–0.013 (40 candidates). ✓
+
+### Caveats
+
+- Small sets: 19–28 seen-person recordings in the test, 65 persons in ds004504.
+- Validation and test disagree: new-person AUC is higher on the test set in all nine
+  model × task cells (MCI vs normal 0.52–0.58 vs 0.70–0.74), with the same training data. The
+  development reading "MCI near chance on new persons" does not hold on the test set.
+- Provenance records the same `dataset_version` for ds004504 and ds006036; to be fixed (numbers
+  unaffected).
+
 ## Mendelian randomisation: circulating proteins and metabolites on Alzheimer's disease
 
 **Inputs.**
