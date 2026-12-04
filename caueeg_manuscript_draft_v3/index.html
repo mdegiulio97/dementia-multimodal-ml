@@ -1,0 +1,1164 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+        <link rel="canonical" href="https://mdegiulio97.github.io/dementia-multimodal-ml/caueeg_manuscript_draft_v3/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+    
+    
+      
+        <title>Auditing a clinical EEG benchmark before trusting it: person recurrence, age and cross-cohort transfer in CAUEEG - dementia-multimodal-ml</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#auditing-a-clinical-eeg-benchmark-before-trusting-it-person-recurrence-age-and-cross-cohort-transfer-in-caueeg" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="dementia-multimodal-ml" class="md-header__button md-logo" aria-label="dementia-multimodal-ml" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            dementia-multimodal-ml
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Auditing a clinical EEG benchmark before trusting it: person recurrence, age and cross-cohort transfer in CAUEEG
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/mdegiulio97/dementia-multimodal-ml" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="dementia-multimodal-ml" class="md-nav__button md-logo" aria-label="dementia-multimodal-ml" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    dementia-multimodal-ml
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/mdegiulio97/dementia-multimodal-ml" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../RESULTS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Results
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../FIGURES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Figures
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../DATA_SOURCES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data sources
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../analysis_plan_eeg_leakage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    EEG leakage analysis plan
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ADNI_DOWNLOAD_LIST/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADNI download list
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Model cards
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Model cards
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../model_cards/conversion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Conversion
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../model_cards/eeg/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    EEG
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../model_cards/mr/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mendelian randomisation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../agent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agent
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#abstract" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Abstract
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-introduction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1 Introduction
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-materials-and-methods" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2 Materials and methods
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2 Materials and methods">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-audit-protocol" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 Audit protocol
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-data" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 Data
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23-features-and-models" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3 Features and models
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#24-tasks-and-statistics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.4 Tasks and statistics
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#25-software-and-use-of-ai-tools" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.5 Software and use of AI tools
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3 Results
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3 Results">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-recurring-persons-score-higher-and-age-does-not-explain-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 Recurring persons score higher, and age does not explain it
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-models-recognise-persons-across-recordings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 Models recognise persons across recordings
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33-window-splits-inflate-performance-even-without-signal" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 Window splits inflate performance even without signal
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#34-for-mci-eeg-does-not-beat-age" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.4 For MCI, EEG does not beat age
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#35-eeg-transfers-between-cohorts-age-does-not" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.5 EEG transfers between cohorts; age does not
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#36-validation-and-test-splits-disagree-choosing-on-the-test-split-is-cheap" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.6 Validation and test splits disagree; choosing on the test split is cheap
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-discussion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4 Discussion
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-conclusions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5 Conclusions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#statements-and-declarations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Statements and declarations
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#figures" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Figures
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="auditing-a-clinical-eeg-benchmark-before-trusting-it-person-recurrence-age-and-cross-cohort-transfer-in-caueeg">Auditing a clinical EEG benchmark before trusting it: person recurrence, age and cross-cohort transfer in CAUEEG</h1>
+<p>Draft v3, 04/12/2026 (v2 + declarations, AI statement, title page). Target: Brain Topography, Original Article. Fallback: Journal of Neuroscience Methods.
+Numbers from <code>results/caueeg/final_aggregate.json</code>, <code>results/caueeg/leakage_dev_v2_aggregate.json</code>,
+<code>results/open/eeg_repeat_v2.json</code>, <code>results/open/eeg_repeat_ds006036.json</code>. Citation keys refer to
+<code>docs/caueeg_manuscript_refs_v1.bib</code>. Before submission: push branch and tag (Michele's ok), tagged release with the audit modules.</p>
+<p><strong>Michele Maria De Giulio</strong>^1,2^ (ORCID 0009-0004-7712-7576)</p>
+<p>^1^ Dipartimento di Neuroscienze, Metabolic Intelligence Lab, Università Cattolica del Sacro Cuore,
+Largo Francesco Vito 1, 00168 Rome, Italy
+^2^ UOC Fisica per le Scienze della Vita, Fondazione Policlinico Universitario "A. Gemelli" IRCCS,
+00168 Rome, Italy</p>
+<p>Corresponding author: Michele Maria De Giulio, michelemaria.degiulio@unicatt.it</p>
+<h2 id="abstract">Abstract</h2>
+<p>Public EEG benchmarks for dementia are usually judged by a single test score. We asked what such a
+score measures on CAUEEG, a public resting-state EEG benchmark for normal cognition, mild
+cognitive impairment (MCI) and dementia. We froze an analysis plan with a version-control tag,
+developed all models on the training and validation splits, rehearsed the full evaluation with the
+validation split in place of the test split, and then opened the official test split and an
+external cohort (OpenNeuro ds004504) once. Five classifiers (logistic regression, two LightGBM
+variants, k-nearest neighbours on spectral features, and EEGNet) were scored on three tasks. In the
+official test split, recordings of persons who also appear in training scored higher than recordings
+of new persons (MCI vs normal: +0.19 to +0.24 AUC), while an age-only model showed no such gap; the
+official score was inflated by at most 0.06 because these persons make up a quarter of the test
+split. On a second public release of the same persons (ds006036), models recognised individuals even
+when diagnostic labels were permuted. For MCI, EEG alone did not outperform age alone (AUC 0.70–0.75
+vs 0.81). EEG classifiers transferred between CAUEEG and ds004504 in both directions (AUC 0.80–0.92),
+whereas age did not (0.44 and 0.09). Validation and test splits disagreed systematically. We release
+the protocol as open-source code and recommend reporting person-level splits, an age-only baseline
+and external transfer alongside benchmark scores.</p>
+<p><strong>Keywords:</strong> EEG; dementia; mild cognitive impairment; data leakage; benchmark; reproducibility</p>
+<h2 id="1-introduction">1 Introduction</h2>
+<p>Resting-state EEG is cheap, non-invasive and widely available, which makes it an attractive
+candidate for screening cognitive decline (Babiloni2020IFCN). Machine-learning studies report
+high accuracies for separating normal cognition, MCI and dementia, and public benchmarks such as
+CAUEEG (Kim2023CAUEEG) let groups compare models on the same data. A benchmark score, however, is
+only as informative as the split behind it. In clinical machine learning, information shared between
+training and test data repeatedly inflates reported performance (Kapoor2023leakage;
+Varoquaux2018cvfailure; Roberts2021pitfalls), and EEG adds a specific risk: a recording carries a
+signature of the person who produced it (daSilvaCastanheira2021fingerprint), so a model can score
+well by recognising people rather than disease (Saeb2017usecase; Brookshire2024leakage).</p>
+<p>For CAUEEG some of these issues are known. Its authors report that 28 persons contribute recordings
+to both the training and test sets of the official split, 23.7% of the test recordings, and they
+provide a no-overlap test set on which accuracy changed little (Kim2023CAUEEG). They also show that
+splitting 30-s windows rather than recordings gives near-perfect accuracy. Benchmarks built on
+CAUEEG nonetheless either reuse the official split (Tveter2026shift) or re-split it treating each
+recording as a subject (Wang2026ADformer), and none discusses recurring persons. Del Pup and
+colleagues compared partitioning schemes on four other EEG datasets and showed that subject-based,
+nested validation matters (DelPup2025partitioning). Zare used CAUEEG as a within-cohort stress test
+for EEG foundation models with targeted negative controls, but split it by recording because person
+identifiers were unavailable, treated person overlap only as a sensitivity analysis, and did not
+evaluate transfer between cohorts (Zare2026negcontrol, preprint).</p>
+<p>Three questions remain open. First, how large is the advantage of recurring persons when it is
+measured directly, within the same test split and against a control that cannot recognise people?
+Second, how much does EEG add over age, which differs strongly between diagnostic groups and is an
+input to the original CAUEEG models (Kim2023CAUEEG) but has not been reported as a baseline on its
+own? Third, does what a model learns on CAUEEG hold in another cohort? We address these questions
+with a pre-registered audit protocol in which the test data are opened once, after a rehearsal, and
+every check is specified in advance. The protocol is implemented in an open-source Python package so
+that it can be applied to other EEG benchmarks.</p>
+<h2 id="2-materials-and-methods">2 Materials and methods</h2>
+<h3 id="21-audit-protocol">2.1 Audit protocol</h3>
+<p>The protocol has five stages (Fig. 1). (i) An analysis plan fixing data, models, tasks, metrics,
+hypotheses and decision rules was committed and tagged in version control before any locked data
+were scored; the tagged plan is public in the code repository (Sect. 2.5). (ii) All model development, including
+hyperparameter search and every control analysis, used the training and validation splits only.
+(iii) A rehearsal ran the complete final evaluation with the validation split in place of the test
+split and with the external cohort's labels permuted, to expose errors before the locked sets were
+opened; it completed without errors. (iv) The locked sets, the CAUEEG test split and ds004504 as an
+external test cohort, were opened once. The software refuses to open a locked set if the plan tag is
+missing or if the set appears in a local opening log, and appends each opening to that log. (v)
+After opening, models were only scored; nothing was refitted, except deterministic one-feature
+age-only models declared in the plan.</p>
+<p>Six checks were specified in the plan (Fig. 1, A–F):</p>
+<ul>
+<li><strong>A. Seen versus new persons.</strong> Within the official test split, AUC on recordings of persons who
+  also appear in training was compared with AUC on recordings of new persons, using the published
+  no-overlap list. The same contrast for an age-only model served as a case-mix control: if the
+  recurring recordings were simply easier cases, the age-only model should also score higher on
+  them. We also report inflation, the difference between the official score and the no-overlap
+  score.</li>
+<li><strong>B. Known-identity re-identification.</strong> ds004504 (eyes closed) and ds006036 (eyes open, photic
+  stimulation) are two public releases from the same cohort (Miltiadous2023data; ds006036). Models
+  were trained on ds004504 recordings in five person-grouped folds and scored on the ds006036
+  recordings of persons whose first recording was in training (seen) or not (new). To test whether a
+  seen–new gap reflects recognition of persons, diagnostic labels were permuted between persons 100
+  times, keeping class counts and giving each person the same label on both recordings.</li>
+<li><strong>C. Window versus recording splits.</strong> Cross-validation on the CAUEEG training split with windows
+  assigned to folds independently of their recording, compared with folds grouped by recording, with
+  true labels and with labels permuted between recordings (20 permutations).</li>
+<li><strong>D. Age.</strong> On new persons of the test split, AUC of age alone, of EEG alone and of EEG plus age.</li>
+<li><strong>E. Cross-cohort transfer.</strong> Models trained on CAUEEG (dementia vs normal) were scored on
+  ds004504 (Alzheimer's disease vs controls), and models trained on ds004504 were scored on the new
+  persons of the CAUEEG test split.</li>
+<li><strong>F. Validation versus test, and model choice on the test split.</strong> AUC on new persons in the
+  validation and test splits, with identical training; and the optimism of choosing among 40
+  candidate configurations by their test score rather than their validation score.</li>
+</ul>
+<h3 id="22-data">2.2 Data</h3>
+<p><strong>CAUEEG.</strong> The CAUEEG dataset (Kim2023CAUEEG) contains clinical resting-state recordings labelled
+normal, MCI or dementia, with an official training/validation/test split and a no-overlap test list
+(Table 1).
+Data were used under the provider's academic licence; only aggregate results leave the analysis
+machine. After preprocessing, the three-class task included 942 recordings in training and 118 in
+the test split, of which 90 belong to new persons and 28 to persons also present in training. The
+binary tasks used the corresponding subsets (MCI vs normal: 697 training recordings, 87 test, 68 new;
+dementia vs normal: 610, 77 and 57). The training split held 365 normal, 332 MCI and 245 dementia
+recordings.</p>
+<p><strong>OpenNeuro.</strong> ds004504 (Miltiadous2023data; ds004504) provides eyes-closed resting-state EEG from
+persons with Alzheimer's disease, frontotemporal dementia and cognitively normal controls; ds006036
+provides eyes-open recordings with photic stimulation from the same cohort (ds006036). Only
+Alzheimer's disease (36) and controls (29) entered the analyses (65 persons). That the ds006036
+recordings belong to the same persons was verified from the data: for 88 persons present in both
+releases, the second recording's mean spectral profile was most correlated with the same person's
+first recording in 87.5% of cases (chance 1.1%).</p>
+<h3 id="23-features-and-models">2.3 Features and models</h3>
+<p>Recordings were re-referenced to the average of 19 scalp channels (10–20 system), band-pass
+filtered at 1–45 Hz and resampled to 200 Hz, without artefact subspace reconstruction or ICA. They
+were cut into 4-s windows with 50% overlap; windows exceeding 500 µV peak to peak on any channel were
+rejected, and at most 60 windows per recording were kept (seeded random choice, identical across
+analyses). For each channel we computed relative power in the delta (1–4 Hz), theta (4–8), alpha
+(8–13), beta (13–30) and gamma (30–45) bands, the theta/alpha ratio and spectral entropy, and for
+each recording the peak alpha frequency: 134 features in all. Five classifiers spanned a range of capacity: logistic
+regression with feature selection and a searched regularisation strength; LightGBM with fixed
+hyperparameters (200 trees, learning rate 0.05, 15 leaves); LightGBM with searched hyperparameters
+and feature selection; k-nearest neighbours (k = 5, standardised features, no selection); and EEGNet
+(Lawhern2018EEGNet; Schirrmeister2017braindecode) on the same windows resampled to 100 Hz, trained
+with AdamW and early stopping on 20% of the training recordings, with a recording's probability
+taken as the mean over its windows (Ke2017LightGBM; Pedregosa2011sklearn; Gramfort2013MNE). For
+EEG-plus-age models, age was appended as one feature column; in the models with feature selection it
+was therefore a candidate feature that selection could discard, which happened for the models
+trained on ds004504. EEGNet received no age.</p>
+<h3 id="24-tasks-and-statistics">2.4 Tasks and statistics</h3>
+<p>Tasks were three-class (normal, MCI, dementia; one-vs-rest macro AUC), MCI vs normal and dementia vs
+normal. The unit of analysis was the recording for CAUEEG and the person for the OpenNeuro cohorts.
+Intervals are 95% percentile bootstrap intervals over 1,000 resamples (seed 0); differences were
+bootstrapped jointly. Permutation results are summarised by the median and the 2.5th–97.5th
+percentiles of the null distribution. The plan fixed the reading rules: a difference
+is material if its interval excludes zero and its estimate is at least 0.05 AUC; transfer fails if
+the external AUC interval includes 0.5 or the AUC drops by at least 0.10; EEG adds to age if the
+interval of the EEG minus age-only difference excludes zero. No correction for multiplicity was
+applied, and all intervals are reported.</p>
+<h3 id="25-software-and-use-of-ai-tools">2.5 Software and use of AI tools</h3>
+<p>All analyses were run with the open-source package dementia-ml
+(https://github.com/mdegiulio97/dementia-multimodal-ml; archived on Zenodo,
+https://doi.org/10.5281/zenodo.24342698). The analyses used version 0.11.0 plus the audit modules
+described here, which will be included in the next tagged release before publication.</p>
+<p>AI-based tools were used as support under the author's direction: for literature searches and for
+assistance in writing parts of the analysis code. Every search result and citation was checked
+against the original source, and all code was reviewed and tested by the author before use. The
+study design, the interpretation of the results and the writing and revision of the manuscript are
+the author's own, and the author takes full responsibility for the content of the article.</p>
+<h2 id="3-results">3 Results</h2>
+<h3 id="31-recurring-persons-score-higher-and-age-does-not-explain-it">3.1 Recurring persons score higher, and age does not explain it</h3>
+<p>In the official test split, recordings of persons seen in training obtained higher AUCs than
+recordings of new persons (Fig. 2). For MCI vs normal the difference was +0.24 for both LightGBM
+variants and k-NN (e.g. LightGBM fixed: 0.98 [0.90, 1.00] vs 0.73 [0.61, 0.85]; difference +0.24
+[0.11, 0.38]) and +0.19 [0.00, 0.34] for logistic regression; for EEGNet the difference (+0.17) had
+an interval including zero. In the three-class task the difference was about +0.12 for the
+tree-based models and k-NN and zero for logistic regression. For dementia vs normal, AUC on seen
+persons was at ceiling (1.00) and the differences were small (+0.02 to +0.08). The age-only model
+showed no advantage on the recurring recordings in any task (MCI vs normal: −0.08 [−0.37, 0.16]),
+which argues against an easier case mix. Because recurring persons are 28 of 118 test recordings,
+the official score exceeded the no-overlap score by at most 0.06 (MCI vs normal, LightGBM fixed:
++0.06 [0.02, 0.12]) and by 0.01–0.03 for dementia vs normal.</p>
+<h3 id="32-models-recognise-persons-across-recordings">3.2 Models recognise persons across recordings</h3>
+<p>In the ds004504 → ds006036 design, AUC on seen persons exceeded AUC on new persons by +0.14
+[0.06, 0.24] for LightGBM fixed, +0.13 [0.05, 0.22] for k-NN and +0.13 [0.04, 0.23] for EEGNet
+(Fig. 3); with searched hyperparameters the gap was smaller (logistic regression +0.03, LightGBM
++0.12). When diagnostic labels were permuted between persons, AUC on new persons fell to chance
+while AUC on seen persons stayed high, and the seen–new gap became larger than with true labels
+(medians 0.37–0.51; positive in 100% of permutations for every model). With no diagnostic signal
+left to learn, the remaining gap can only come from recognising the person.</p>
+<h3 id="33-window-splits-inflate-performance-even-without-signal">3.3 Window splits inflate performance even without signal</h3>
+<p>On the CAUEEG training split, assigning windows rather than recordings to folds raised the AUC of
+k-NN by 0.17 (three-class), 0.18 (MCI vs normal) and 0.08 (dementia vs normal) (Fig. 4). With labels
+permuted between recordings, window-level cross-validation still produced median AUCs of 0.60
+(logistic regression), 0.74 (LightGBM fixed) and 0.87 (k-NN), whereas recording-level cross-validation
+stayed at chance (0.49). In the three-class task EEGNet was barely affected (+0.02).</p>
+<h3 id="34-for-mci-eeg-does-not-beat-age">3.4 For MCI, EEG does not beat age</h3>
+<p>On new persons of the test split, age alone reached an AUC of 0.81 [0.70, 0.91] for MCI vs normal,
+above every EEG-only model (0.73–0.75) (Fig. 5). Adding age to EEG returned the models to the level
+of age alone (0.81–0.85). For dementia vs normal and the three-class task the picture reversed: EEG
+alone exceeded age (dementia: 0.95–0.98 vs 0.91; three-class: 0.79–0.81 vs 0.76), and EEG plus age
+improved over age by 0.06–0.085.</p>
+<h3 id="35-eeg-transfers-between-cohorts-age-does-not">3.5 EEG transfers between cohorts; age does not</h3>
+<p>Classifiers trained on CAUEEG separated Alzheimer's disease from controls in ds004504 with AUCs of
+0.83–0.89 (EEGNet 0.86), and classifiers trained on ds004504 reached 0.80–0.92 on new persons of the
+CAUEEG test split (Fig. 6). Age transferred in neither direction: 0.44 [0.30, 0.57] from CAUEEG to
+ds004504 and 0.09 [0.02, 0.19] in the reverse direction, i.e. the direction of the age–diagnosis
+association was opposite in the two cohorts. Adding age to EEG did not improve transfer and lowered
+it slightly in the forward direction (e.g. LightGBM fixed 0.89 → 0.83).</p>
+<h3 id="36-validation-and-test-splits-disagree-choosing-on-the-test-split-is-cheap">3.6 Validation and test splits disagree; choosing on the test split is cheap</h3>
+<p>With identical training, AUC on new persons was higher in the test split than in the validation
+split for every task–model combination examined (9 of 9; Fig. 7). For MCI vs normal, validation AUCs
+of 0.52–0.58 contrasted with test AUCs of 0.70–0.74; for dementia vs normal, 0.80–0.86 against
+0.90–0.97. Choosing the best of 40 candidate configurations by test score instead of validation score gained little: 0.006
+(three-class), 0.013 (MCI vs normal) and 0.000 (dementia vs normal), with intervals including
+zero.</p>
+<h2 id="4-discussion">4 Discussion</h2>
+<p>The CAUEEG benchmark largely holds up. The official scores are inflated only modestly by recurring
+persons, EEG classifiers trained on it transfer to an independent cohort, and selecting models on the
+test split would have bought almost nothing. The audit nevertheless changes how its scores should be
+read, in three ways.</p>
+<p>First, models recognise people. The advantage of recurring persons reached 0.24 AUC for MCI, was absent for a model that sees only age, and appeared in a separate cohort where
+identity is known and labels can be permuted. The CAUEEG authors' no-overlap comparison was right
+that the overall score barely moves (Kim2023CAUEEG); the reason is that recurring persons are few,
+not that models ignore identity. On a benchmark with more recurrence, or with repeated visits by
+design, the same models would report substantially optimistic numbers.</p>
+<p>Second, for MCI the relevant comparison is age. Age alone separated MCI from normal cognition better
+than any EEG-only model we tested, and EEG plus age did not clearly exceed it. Studies reporting MCI
+results on CAUEEG should therefore report an age-only baseline. Age also behaved as a shortcut in
+the sense of Geirhos2020shortcut: helpful within one cohort, reversed in the other. Models that
+include age as an input, as the original CEEDNet models do (Kim2023CAUEEG), may look better on the
+benchmark than they would elsewhere.</p>
+<p>Third, one split is a weak basis for a ranking. The same models scored systematically higher on the
+test split than on the validation split. Neither split is wrong; they sample a heterogeneous clinical
+population differently. Reporting several splits, or intervals that include split variability
+(Bouthillier2021variance), would make rankings on CAUEEG more trustworthy.</p>
+<p>Window-level splitting inflated performance strongly, up to an AUC of 0.87 without any signal, as
+reported before for CAUEEG and other EEG data (Kim2023CAUEEG; DelPup2025partitioning;
+Brookshire2024leakage). Our contribution here is the permutation control, which shows that the
+inflation does not need disease information at all.</p>
+<p><strong>Practical checklist.</strong> For clinical EEG benchmarks we suggest: (1) split by person, and when the
+benchmark does not, report seen and new persons separately; (2) report an age-only (and, where
+relevant, sex-only) baseline; (3) test transfer to at least one external cohort; (4) freeze the
+analysis plan and open the test data once, after a rehearsal; (5) run label-permutation controls for
+any split that could share information; (6) report results on more than one split or with
+split-aware intervals.</p>
+<p><strong>Limitations.</strong> The external cohort is small (65 persons) and covers only dementia vs normal, so
+transfer intervals are wide and MCI transfer is untested. In the known-identity design, person and
+recording condition change together. In CAUEEG we cannot know whether recurring persons changed
+diagnosis between recordings; the authors report that 21% of them did. Age was a candidate feature rather
+than forced into the models. We audited one benchmark; the protocol is general, but its findings may
+not be. The test data were opened once, as planned, so no analysis could be repeated on them.</p>
+<h2 id="5-conclusions">5 Conclusions</h2>
+<p>A single score on CAUEEG hides three things: models recognise recurring persons, age alone matches
+EEG for MCI, and validation and test splits disagree. EEG classifiers nonetheless transfer between
+cohorts, which age does not. A pre-registered audit with a once-opened test set, seen-versus-new
+contrasts, an age-only baseline and external transfer costs little and should accompany benchmark
+results in clinical EEG.</p>
+<h2 id="statements-and-declarations">Statements and declarations</h2>
+<ul>
+<li><strong>Funding:</strong> The author did not receive support from any organization for the submitted work.</li>
+<li><strong>Competing interests:</strong> The author has no relevant financial or non-financial interests to disclose.</li>
+<li><strong>Ethics approval and consent:</strong> This study used only de-identified data shared by the original
+  studies (Kim2023CAUEEG; Miltiadous2023data). Ethical approval and participant consent were
+  obtained by those studies. CAUEEG was used under the provider's academic data use agreement.</li>
+<li><strong>Data availability:</strong> CAUEEG is available from its authors under a data use agreement;
+  ds004504 and ds006036 are public on OpenNeuro. Only aggregate results are shared.</li>
+<li><strong>Code availability:</strong> dementia-ml, https://github.com/mdegiulio97/dementia-multimodal-ml
+  (Zenodo: https://doi.org/10.5281/zenodo.24342698), MIT licence; the pre-registered analysis plan
+  is the tag <code>eeg-leakage-plan-v2</code>.</li>
+<li><strong>Author contributions:</strong> Michele Maria De Giulio conceived the study, wrote the software,
+  performed the analyses and wrote the manuscript.</li>
+</ul>
+<h2 id="figures">Figures</h2>
+<ol>
+<li><code>figures/caueeg/protocol_schematic.png</code>: audit protocol.</li>
+<li><code>figures/caueeg/overlap_contrast_test.png</code>: seen vs new persons, test split.</li>
+<li><code>figures/caueeg/repeat_known_identity.png</code>: known identity and permutations.</li>
+<li><code>figures/caueeg/epoch_vs_recording.png</code>: window vs recording splits.</li>
+<li><code>figures/caueeg/age_increment_test.png</code>: age only, EEG, EEG plus age.</li>
+<li><code>figures/caueeg/transfer_test.png</code>: cross-cohort transfer.</li>
+<li><code>figures/caueeg/validation_vs_test_new_persons.png</code>: validation vs test.</li>
+</ol>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": [], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
