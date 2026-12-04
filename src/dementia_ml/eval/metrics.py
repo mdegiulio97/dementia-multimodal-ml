@@ -86,3 +86,22 @@ def auc(y_true, score) -> float:
 
 def balanced_accuracy(y_true, y_pred) -> float:
     return float(balanced_accuracy_score(y_true, y_pred))
+
+
+def brier(y_true, prob) -> float:
+    """Binary: mean (p - y)^2. Multiclass (prob of shape n x k): mean squared error on one-hot."""
+    y_true, prob = np.asarray(y_true), np.asarray(prob, dtype=float)
+    if prob.ndim == 1:
+        return float(np.mean((prob - y_true) ** 2))
+    onehot = np.eye(prob.shape[1])[y_true]
+    return float(np.mean(np.sum((prob - onehot) ** 2, axis=1)))
+
+
+def calibration_intercept_slope(y_true, prob) -> tuple[float, float]:
+    """Logistic recalibration of y on logit(p): (intercept, slope). Binary tasks only."""
+    from sklearn.linear_model import LogisticRegression
+
+    p = np.clip(np.asarray(prob, dtype=float), 1e-6, 1 - 1e-6)
+    logit = np.log(p / (1 - p)).reshape(-1, 1)
+    fit = LogisticRegression(C=1e6, max_iter=1000).fit(logit, np.asarray(y_true))
+    return float(fit.intercept_[0]), float(fit.coef_[0, 0])

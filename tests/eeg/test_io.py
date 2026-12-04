@@ -25,3 +25,16 @@ def test_feature_cache_key_changes_with_config(tmp_path):
     c = run.cache_path(tmp_path, {**base, "fmin": 1.0})
     assert len({a, b, c}) == 3
     assert run.cache_path(tmp_path, dict(base)) == a
+
+
+def test_subject_path_ds006036_raw(tmp_path):
+    path = io.subject_path(tmp_path, "001", use_derivatives=False, dataset="eeg_ds006036")
+    assert path.as_posix().endswith("sub-001/eeg/sub-001_task-photomark_eeg.set")
+    assert "derivatives" not in path.as_posix()
+
+
+def test_participants_ds006036_uses_same_codes(tmp_path):
+    (tmp_path / "participants.tsv").write_text(
+        "participant_id\tGender\tAge\tGroup\tMMSE\nsub-001\tF\t57\tA\t16\nsub-066\tM\t73\tF\t20\n"
+    )
+    assert io.participants(tmp_path, dataset="eeg_ds006036")["group"].tolist() == ["AD", "FTD"]

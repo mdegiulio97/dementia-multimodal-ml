@@ -75,3 +75,28 @@ def test_results_dir_rejects_unknown_kind():
 
 def test_check_no_adni_accepts_source_code_named_adnimerge():
     assert _run("src/dementia_ml/data/adnimerge.py") == 0
+
+
+def test_check_rejects_caueeg_non_aggregate():
+    assert _run("results/caueeg/test_predictions.csv") == 1
+
+
+def test_check_accepts_caueeg_aggregate():
+    assert _run("results/caueeg/leakage_aggregate.json") == 0
+
+
+def test_check_rejects_serial_table(tmp_path):
+    f = tmp_path / "t.csv"
+    pd.DataFrame({"serial": ["00001"], "prob": [0.3]}).to_csv(f, index=False)
+    assert _run(f) == 1
+
+
+def test_gitignore_covers_caueeg():
+    text = (ROOT / ".gitignore").read_text()
+    assert "/results/caueeg/*" in text and "!/results/caueeg/*_aggregate.json" in text
+
+
+def test_results_dir_accepts_caueeg(tmp_path):
+    from dementia_ml import paths
+
+    assert paths.results_dir("caueeg", root=tmp_path).name == "caueeg"

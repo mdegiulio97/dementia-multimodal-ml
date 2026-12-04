@@ -24,7 +24,12 @@ def epoch_features(
     epochs = mne.make_fixed_length_epochs(
         raw, duration=epoch_s, overlap=epoch_s * overlap, preload=True, verbose=False
     )
-    sfreq = raw.info["sfreq"]
+    return epochs_features(epochs, fmin=fmin)
+
+
+def epochs_features(epochs: mne.Epochs, fmin: float = FMIN) -> pd.DataFrame:
+    """Same features as ``epoch_features`` on already-built epochs (one row per epoch)."""
+    sfreq = epochs.info["sfreq"]
     n_fft = int(2 * sfreq)  # 2-s Welch segments -> 0.5 Hz resolution
     spec = epochs.compute_psd(
         method="welch", fmin=fmin, fmax=FMAX, n_fft=n_fft, n_overlap=n_fft // 2, verbose=False

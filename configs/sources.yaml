@@ -42,6 +42,41 @@ eeg_ds004504:
     C: CN
   group_counts: {AD: 36, FTD: 23, CN: 29}
 
+eeg_ds006036:
+  url: https://openneuro.org/datasets/ds006036
+  download:
+    s3: s3://openneuro.org/ds006036            # aws s3 sync --no-sign-request --exclude "derivatives/*"
+    https: https://s3.amazonaws.com/openneuro.org/ds006036
+  doi: 10.18112/openneuro.ds006036.v1.1.0     # DataCite, checked 2026-11-25
+  version_url: https://openneuro.org/datasets/ds006036/versions/1.1.0
+  paper_doi: 10.3390/data10050064             # Crossref, checked 2026-11-25
+  version: 1.1.0
+  license: CC0
+  size_bytes: 1091746699            # raw files only, downloaded 2026-11-24 (446 files)
+  sha256: null                      # not published by OpenNeuro
+  access: open
+  status: verified
+  bids_version: v1.8.0
+  task: photomark                   # eyes open, photic stimulation 5-30 Hz
+  sampling_rate_hz: 500
+  n_channels: 19
+  power_line_hz: 50
+  file_format: eeglab_set
+  raw_pattern: sub-{sub}/eeg/sub-{sub}_task-photomark_eeg.set
+  derivatives_pattern: derivatives/sub-{sub}/eeg/sub-{sub}_task-photomark_eeg.set
+  same_people_as: eeg_ds004504      # README: participant numbers match ds004504
+  note: >-
+    v1.1.0 (2026-11-12) renamed files to match ds004504 numbering; the EEGLAB field
+    EEG.data still holds the old file name in 85/88 .set files. Pairing checked empirically
+    before use (see the ds006036 pipeline).
+  participants_columns: [participant_id, Gender, Age, Group, MMSE]
+  group_column: Group
+  group_codes:
+    A: AD
+    F: FTD
+    C: CN
+  group_counts: {AD: 36, FTD: 23, CN: 29}
+
 gwas_ad:
   url: https://ftp.ebi.ac.uk/pub/databases/gwas/summary_statistics/GCST90027001-GCST90028000/GCST90027158/harmonised/35379992-GCST90027158-MONDO_0004975.h.tsv.gz
   doi: null                         # GWAS Catalog accession instead of a dataset DOI

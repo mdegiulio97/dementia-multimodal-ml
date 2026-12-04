@@ -1,0 +1,6 @@
+# Known-identity repeat test, ds004504 -> ds006036 (analysis plan, secondary comparison 6)
+task: Dementia_vs_Normal   # AD vs CN; FTD not used
+models: [logreg, lgbm]
+search: true
+n_boot: 1000
+seed: 0

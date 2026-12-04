@@ -1,0 +1,231 @@
+{
+  "plan": "docs/analysis_plan_eeg_leakage_v2.md",
+  "known_identity": {
+    "lgbm_fixed": {
+      "task": "Dementia_vs_Normal",
+      "model": "lgbm",
+      "search": false,
+      "n_splits": 5,
+      "n_persons": 65,
+      "class_counts": {
+        "Dementia": 36,
+        "Normal": 29
+      },
+      "auc": {
+        "seen": {
+          "estimate": 0.9904214559386972,
+          "ci_low": 0.9709897058823528,
+          "ci_high": 1.0
+        },
+        "unseen": {
+          "estimate": 0.8505747126436781,
+          "ci_low": 0.739984555984556,
+          "ci_high": 0.9359571755475645
+        },
+        "inflation": {
+          "estimate": 0.13984674329501912,
+          "ci_low": 0.06153801406926395,
+          "ci_high": 0.23720409443102775
+        },
+        "n_boot_valid": 1000
+      },
+      "internal_unseen_auc": {
+        "estimate": 0.8936781609195403,
+        "ci_low": 0.7942577934399566,
+        "ci_high": 0.9695457565690124
+      }
+    },
+    "knn": {
+      "task": "Dementia_vs_Normal",
+      "model": "knn",
+      "search": false,
+      "n_splits": 5,
+      "n_persons": 65,
+      "class_counts": {
+        "Dementia": 36,
+        "Normal": 29
+      },
+      "auc": {
+        "seen": {
+          "estimate": 0.996168582375479,
+          "ci_low": 0.9848181434257417,
+          "ci_high": 1.0
+        },
+        "unseen": {
+          "estimate": 0.8687739463601533,
+          "ci_low": 0.7657009352127948,
+          "ci_high": 0.9444483901515152
+        },
+        "inflation": {
+          "estimate": 0.12739463601532575,
+          "ci_low": 0.0538528385994087,
+          "ci_high": 0.22364256678281066
+        },
+        "n_boot_valid": 1000
+      },
+      "internal_unseen_auc": {
+        "estimate": 0.9118773946360152,
+        "ci_low": 0.8276411215816704,
+        "ci_high": 0.9770057400379506
+      }
+    },
+    "eegnet": {
+      "task": "Dementia_vs_Normal",
+      "model": "eegnet",
+      "search": false,
+      "n_splits": 5,
+      "n_persons": 65,
+      "class_counts": {
+        "Dementia": 36,
+        "Normal": 29
+      },
+      "auc": {
+        "seen": {
+          "estimate": 0.8994252873563218,
+          "ci_low": 0.8214899937460913,
+          "ci_high": 0.9649256525459992
+        },
+        "unseen": {
+          "estimate": 0.7729885057471264,
+          "ci_low": 0.6513050993478592,
+          "ci_high": 0.8719402277039848
+        },
+        "inflation": {
+          "estimate": 0.12643678160919536,
+          "ci_low": 0.03858167127397892,
+          "ci_high": 0.23012816997191995
+        },
+        "n_boot_valid": 1000
+      },
+      "internal_unseen_auc": {
+        "estimate": 0.7825670498084291,
+        "ci_low": 0.6582602960102961,
+        "ci_high": 0.888265422077922
+      }
+    }
+  },
+  "known_identity_null": {
+    "logreg": {
+      "task": "Dementia_vs_Normal",
+      "model": "logreg",
+      "search": true,
+      "n_perm": 100,
+      "d": {
+        "median": 0.37212643678160917,
+        "p2_5": 0.12579022988505748,
+        "p97_5": 0.5780890804597698
+      },
+      "seen_auc": {
+        "median": 0.8668582375478927,
+        "p2_5": 0.708764367816092,
+        "p97_5": 0.9717672413793104
+      },
+      "unseen_auc": {
+        "median": 0.5086206896551724,
+        "p2_5": 0.3112547892720306,
+        "p97_5": 0.6559626436781607
+      },
+      "share_d_positive": 1.0,
+      "observed_d": 0.02777777777777779,
+      "share_null_ge_observed": 1.0
+    },
+    "lgbm": {
+      "task": "Dementia_vs_Normal",
+      "model": "lgbm",
+      "search": true,
+      "n_perm": 100,
+      "d": {
+        "median": 0.4803639846743295,
+        "p2_5": 0.32133620689655173,
+        "p97_5": 0.6551724137931035
+      },
+      "seen_auc": {
+        "median": 0.9746168582375478,
+        "p2_5": 0.9135057471264367,
+        "p97_5": 0.9995450191570882
+      },
+      "unseen_auc": {
+        "median": 0.49425287356321834,
+        "p2_5": 0.29865900383141764,
+        "p97_5": 0.6346024904214559
+      },
+      "share_d_positive": 1.0,
+      "observed_d": 0.11877394636015337,
+      "share_null_ge_observed": 1.0
+    },
+    "knn": {
+      "task": "Dementia_vs_Normal",
+      "model": "knn",
+      "search": false,
+      "n_perm": 100,
+      "d": {
+        "median": 0.5055076628352491,
+        "p2_5": 0.3581178160919539,
+        "p97_5": 0.6526460727969348
+      },
+      "seen_auc": {
+        "median": 1.0,
+        "p2_5": 0.9930196360153257,
+        "p97_5": 1.0
+      },
+      "unseen_auc": {
+        "median": 0.49257662835249044,
+        "p2_5": 0.3473539272030651,
+        "p97_5": 0.6380028735632184
+      },
+      "share_d_positive": 1.0,
+      "observed_d": 0.12739463601532575,
+      "share_null_ge_observed": 1.0
+    }
+  },
+  "provenance": {
+    "dataset": "ds004504+ds006036",
+    "dataset_version": "bd17cf02ec97+bd17cf02ec97",
+    "config": {
+      "task": "Dementia_vs_Normal",
+      "models": {
+        "logreg": {
+          "name": "logreg",
+          "search": true
+        },
+        "lgbm": {
+          "name": "lgbm",
+          "search": true
+        },
+        "lgbm_fixed": {
+          "name": "lgbm",
+          "search": false
+        },
+        "knn": {
+          "name": "knn"
+        },
+        "eegnet": {
+          "name": "eegnet",
+          "params": {
+            "sfreq": 100.0,
+            "max_epochs": 15,
+            "patience": 4,
+            "batch_size": 64
+          }
+        }
+      },
+      "identity_models": [
+        "lgbm_fixed",
+        "knn",
+        "eegnet"
+      ],
+      "null_models": [
+        "logreg",
+        "lgbm",
+        "knn"
+      ],
+      "n_perm": 100,
+      "n_boot": 1000,
+      "seed": 0
+    },
+    "seed": 0,
+    "git_commit": "f5fc71cce1a3fc0dc35331a28b8ce56f1357c8a9",
+    "package_version": "0.11.0",
+    "created_utc": "2026-12-03T16:41:57+00:00"
+  }
+}

@@ -1,0 +1,96 @@
+{
+  "pairing_check": {
+    "n": 88,
+    "top1": 0.875,
+    "mean_rank": 2.022727272727273,
+    "chance_top1": 0.011363636363636364
+  },
+  "known_identity": {
+    "logreg": {
+      "task": "Dementia_vs_Normal",
+      "model": "logreg",
+      "search": true,
+      "n_splits": 5,
+      "n_persons": 65,
+      "class_counts": {
+        "Dementia": 36,
+        "Normal": 29
+      },
+      "auc": {
+        "seen": {
+          "estimate": 0.8831417624521073,
+          "ci_low": 0.7855658933744509,
+          "ci_high": 0.9600562109296229
+        },
+        "unseen": {
+          "estimate": 0.8553639846743295,
+          "ci_low": 0.7490517045454546,
+          "ci_high": 0.9412878787878788
+        },
+        "inflation": {
+          "estimate": 0.02777777777777779,
+          "ci_low": 0.006703390477436642,
+          "ci_high": 0.05652763602342583
+        },
+        "n_boot_valid": 1000
+      },
+      "internal_unseen_auc": {
+        "estimate": 0.8936781609195402,
+        "ci_low": 0.7940897058823531,
+        "ci_high": 0.965931192858375
+      }
+    },
+    "lgbm": {
+      "task": "Dementia_vs_Normal",
+      "model": "lgbm",
+      "search": true,
+      "n_splits": 5,
+      "n_persons": 65,
+      "class_counts": {
+        "Dementia": 36,
+        "Normal": 29
+      },
+      "auc": {
+        "seen": {
+          "estimate": 0.9798850574712644,
+          "ci_low": 0.9479156611969112,
+          "ci_high": 0.9981060606060606
+        },
+        "unseen": {
+          "estimate": 0.861111111111111,
+          "ci_low": 0.7557990600591324,
+          "ci_high": 0.9469338629087205
+        },
+        "inflation": {
+          "estimate": 0.11877394636015337,
+          "ci_low": 0.048566820276497724,
+          "ci_high": 0.20493476775211383
+        },
+        "n_boot_valid": 1000
+      },
+      "internal_unseen_auc": {
+        "estimate": 0.9080459770114941,
+        "ci_low": 0.8119888257575758,
+        "ci_high": 0.9809700772200772
+      }
+    }
+  },
+  "provenance": {
+    "dataset": "ds004504+ds006036",
+    "dataset_version": "bd17cf02ec97+bd17cf02ec97",
+    "config": {
+      "task": "Dementia_vs_Normal",
+      "models": [
+        "logreg",
+        "lgbm"
+      ],
+      "search": true,
+      "n_boot": 1000,
+      "seed": 0
+    },
+    "seed": 0,
+    "git_commit": "a55f8e2fb0416b1b4e928f919aa70a1b4f5abf27",
+    "package_version": "0.11.0",
+    "created_utc": "2026-11-25T09:54:47+00:00"
+  }
+}

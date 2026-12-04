@@ -180,3 +180,53 @@ epochs of one participant appear in both training and test and metrics are compu
 epochs. Dark: the package's participant-level folds. The leaky scheme inflates AUC most where
 the task is hardest. For AD vs FTD with LightGBM it reports 0.93, while participant-level
 evaluation shows chance (0.53).
+
+## CAUEEG benchmark reappraisal (analysis plan v2, real data, aggregates only)
+
+Made by `pipelines/eeg_reappraisal_figures.py` from `results/caueeg/final_aggregate.json`,
+`results/caueeg/leakage_dev_v2_aggregate.json` and `results/open/eeg_repeat_v2.json`. Points are
+estimates, bars 95% bootstrap intervals; the dotted line is chance (AUC 0.5). CAUEEG: Kim, Youn
+& Paik 2023, doi:10.1016/j.neuroimage.2023.120054.
+
+### `figures/caueeg/overlap_contrast_test.png`
+CAUEEG test set, official split. For each task and model, AUC on test recordings of persons who
+also appear in training (orange, 19–28 recordings) and of new persons (blue, 57–90). Seen
+persons score higher in MCI vs normal (+0.17 to +0.24) and 3 classes (0.00 to +0.12); in
+dementia vs normal every AUC is near 1, so the gap is small (+0.02 to +0.05).
+
+### `figures/caueeg/epoch_vs_recording.png`
+CAUEEG training data, cross-validation. Left: the same features scored with folds that split
+windows (orange) or whole recordings (blue). Splitting windows inflates k-NN by +0.08 to +0.18;
+EEGNet barely moves. Right: labels permuted between persons, 3 classes, 20 permutations
+(median and 2.5–97.5 percentiles). Window splits still reach AUC 0.60–0.87 with no disease
+signal; recording splits stay at 0.50.
+
+### `figures/caueeg/age_increment_test.png`
+CAUEEG test set, new persons only. AUC of age alone (grey), EEG features (blue) and EEG plus age
+(orange). In MCI vs normal, EEG alone does not beat age (0.73–0.75 vs 0.81). In dementia vs
+normal and 3 classes, EEG plus age beats age alone.
+
+### `figures/caueeg/transfer_test.png`
+Dementia vs normal across cohorts. Left: trained on CAUEEG (persons not in test), scored on
+ds004504 (65 persons). Right: trained on ds004504, scored on CAUEEG test new persons. Blue EEG,
+orange EEG plus age, grey age alone. EEG models keep AUC 0.80–0.92 in both directions; age alone
+falls to 0.44 and 0.09, because age relates to diagnosis in opposite directions in the two
+cohorts. With hyper-parameter search the age column can be dropped by feature selection, so
+"eeg" and "eeg_age" may coincide (logistic, LightGBM, right panel).
+
+### `figures/caueeg/repeat_known_identity.png`
+ds004504 → ds006036, dementia vs normal, 65 persons recorded in both. Left: AUC on persons whose
+earlier recording was in training (orange) vs new persons (blue): +0.13 to +0.14. Right: the
+seen − new gap with true labels (orange) against 100 person-level label permutations (grey,
+median and 2.5–97.5 percentiles). With no disease signal the gap is larger (0.37–0.51), so
+the advantage on seen persons is recognition of the person.
+
+### `figures/caueeg/validation_vs_test_new_persons.png`
+AUC on new persons in the CAUEEG validation set (grey, development) and test set (blue), same
+models trained on the same training split. The test set is easier in all nine cells (MCI vs
+normal: 0.52–0.58 in validation, 0.70–0.74 in test); single-split estimates on these sizes vary
+a lot.
+
+### Protocol schematic (manuscript Fig. 1)
+
+`figures/caueeg/protocol_schematic.png`, from `pipelines/eeg_protocol_figure.py` (no data read). Top row: the five stages of the pre-registered evaluation (plan frozen with a git tag; development on training and validation only; rehearsal with validation in place of the test and permuted external labels; one logged opening of the locked sets; scoring only). Bottom row: the six audit checks A–F, each computed on development data and then once on the locked sets.

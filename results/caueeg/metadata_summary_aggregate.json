@@ -1,0 +1,165 @@
+{
+  "n_recordings": 1379,
+  "dementia_task": {
+    "standard": {
+      "train": {
+        "Normal": 367,
+        "MCI": 334,
+        "Dementia": 249
+      },
+      "validation": {
+        "Normal": 46,
+        "MCI": 42,
+        "Dementia": 31
+      },
+      "test": {
+        "Normal": 46,
+        "MCI": 41,
+        "Dementia": 31
+      }
+    },
+    "no_overlap": {
+      "train": {
+        "Normal": 367,
+        "MCI": 334,
+        "Dementia": 249
+      },
+      "validation": {
+        "Normal": 34,
+        "MCI": 28,
+        "Dementia": 20
+      },
+      "test": {
+        "Normal": 35,
+        "MCI": 33,
+        "Dementia": 22
+      }
+    }
+  },
+  "overlap": {
+    "validation": 37,
+    "test": 28
+  },
+  "age_by_class": {
+    "Dementia": {
+      "n": 311,
+      "median": 78.0,
+      "q1": 72.0,
+      "q3": 82.0,
+      "min": 54.0,
+      "max": 96.0
+    },
+    "MCI": {
+      "n": 417,
+      "median": 75.0,
+      "q1": 69.0,
+      "q3": 79.0,
+      "min": 50.0,
+      "max": 93.0
+    },
+    "Normal": {
+      "n": 459,
+      "median": 65.0,
+      "q1": 58.5,
+      "q3": 72.0,
+      "min": 23.0,
+      "max": 88.0
+    }
+  },
+  "edf_duration_min": {
+    "n": 1379,
+    "median": 14.233333333333333,
+    "q1": 10.616666666666667,
+    "q3": 15.05,
+    "min": 5.016666666666667,
+    "max": 29.283333333333335
+  },
+  "events_per_recording": {
+    "n": 1379,
+    "median": 49.0,
+    "q1": 35.0,
+    "q3": 57.0,
+    "min": 4.0,
+    "max": 132.0
+  },
+  "recordings_with_event_onset_after_end": 6,
+  "eyes_closed_clean_min": {
+    "n": 1379,
+    "median": 7.708583333333334,
+    "q1": 5.49725,
+    "q3": 9.351166666666671,
+    "min": 0.0,
+    "max": 19.453500000000002
+  },
+  "recordings_with_eyes_closed_clean": {
+    ">=0.5min": 1366,
+    ">=1min": 1360,
+    ">=2min": 1335,
+    ">=3min": 1267,
+    ">=5min": 1141
+  },
+  "event_vocabulary_min5": {
+    "Start Recording": 1379,
+    "Paused": 1378,
+    "Eyes Open": 1377,
+    "Eyes Closed": 1370,
+    "New Montage - Montage #": 1232,
+    "Photic Off": 1055,
+    "Photic On - # Hz": 1055,
+    "Move": 455,
+    "Recording Resumed": 342,
+    "New Montage - Pz Montage": 162,
+    "artifact": 135,
+    "HV - Off": 97,
+    "HV - Dur: # sec. - On": 96,
+    "swallowing": 69,
+    "HV fair": 50,
+    "A# recheck": 38,
+    "F# check": 31,
+    "T# check": 29,
+    "cough": 27,
+    "F# recheck": 26,
+    "Talk": 25,
+    "HV Fair": 23,
+    "sleep Try": 20,
+    "T# recheck": 20,
+    "F# Recheck": 18,
+    "chewing": 16,
+    "A# check": 16,
+    "Artifact": 15,
+    "A# Recheck": 15,
+    "Fp# recheck": 13,
+    "New Low Filters  #Hz Notch": 10,
+    "P# check": 10,
+    "O# recheck": 9,
+    "sleep": 9,
+    "C# check": 8,
+    "passive eye close": 8,
+    "P# Recheck": 7,
+    "O# check": 7,
+    "FP# Recheck": 6,
+    "talk": 6,
+    "T# Recheck": 6,
+    "sweating": 6,
+    "Sleep Try": 5,
+    "Couch": 5,
+    "check": 5,
+    "O# Recheck": 5,
+    "A#,A# recheck": 5
+  },
+  "event_vocabulary_rare": {
+    "n_distinct": 126,
+    "n_occurrences": 181
+  },
+  "provenance": {
+    "dataset": "caueeg",
+    "dataset_version": "annotation.json sha256:6d53e7ee3d1f",
+    "config": {
+      "script": "scripts/caueeg_metadata_summary.py"
+    },
+    "seed": 0,
+    "git_commit": "29128ca732a6270f60b696a2fe21d956cd187b96-dirty",
+    "package_version": "0.11.0",
+    "created_utc": "2026-11-24T11:04:12+00:00"
+  }
+}

@@ -108,6 +108,7 @@ licences and checksums are listed in [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md
 | EEG, leaky vs participant-level folds | ds004504 | epoch-level folds inflate AUC, most for AD vs FTD: 0.93 vs 0.53 (LightGBM) |
 | SuSiE-RSS vs published UKB-PPP SuSiE | ACE, EPHA1 | all 5 and 8 published credible sets recovered (4 and 7 with identical lead) |
 | Python vs R reference packages | same inputs | IVW, MR-Egger, weighted median and coloc ABF identical to MendelianRandomization and coloc; SuSiE matches susieR in 14 of 15 credible sets |
+| CAUEEG audit, pre-registered, test opened once | CAUEEG + ds004504/ds006036 | recurring persons score higher on the official test (MCI vs normal +0.24 AUC) with no gap for age alone; for MCI age alone (0.81) beats EEG (0.73-0.75); EEG transfers between cohorts (0.80-0.92), age does not |
 | EEG, EEGNet vs spectral | ds004504 | EEGNet AUC 0.81 (AD vs CN), 0.64 (FTD vs CN): below spectral features with ~60 people |
 | Conversion, method check | synthetic, 787 MCI | full Cox C-index 0.72 (0.68-0.76) vs baseline 0.64 (0.60-0.68) |
 
