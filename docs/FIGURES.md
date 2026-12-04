@@ -226,3 +226,7 @@ AUC on new persons in the CAUEEG validation set (grey, development) and test set
 models trained on the same training split. The test set is easier in all nine cells (MCI vs
 normal: 0.52–0.58 in validation, 0.70–0.74 in test); single-split estimates on these sizes vary
 a lot.
+
+### Protocol schematic (manuscript Fig. 1)
+
+`figures/caueeg/protocol_schematic.png`, from `pipelines/eeg_protocol_figure.py` (no data read). Top row: the five stages of the pre-registered evaluation (plan frozen with a git tag; development on training and validation only; rehearsal with validation in place of the test and permuted external labels; one logged opening of the locked sets; scoring only). Bottom row: the six audit checks A–F, each computed on development data and then once on the locked sets.
